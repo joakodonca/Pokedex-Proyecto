@@ -14,7 +14,7 @@ body {
     background-image: url('../assets/img/025.png');
     background-repeat: no-repeat;
     background-position: right clamp(-180px, -10vw, -100px) bottom -8vh; /* nota: vw = porcentaje de ancho de la ventana - vh = porcentaje de alto de la ventana (si la ventana cambia de tamaño, 1vw y 1vh cambian de valor) */
-    background-size: clamp(400px, 40vw, 640px) auto;
+    background-size: clamp(400px, 40vw, 600px) auto;
     background-attachment: fixed; 
 }
 
@@ -60,12 +60,12 @@ h6 {
 
 p {
   font-size: 1rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.6;
   margin-bottom: 1rem;
 }
 
-/* otros */
+/* componentes */
 .btn {
     background-color: rgb(224, 34, 31);
     border-radius: 50px;
@@ -75,6 +75,12 @@ p {
     &:hover {background-color: #fff; color: rgb(224, 34, 31);}
 }
 
+.card {
+  background-color: #eee;
+  border-radius: 16px;
+}
+
+/* navbar */
 .navbar {
     background-color: transparent;
 

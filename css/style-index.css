@@ -1,3 +1,5 @@
+h1, .intro-titular {text-shadow: 0 0 8px #000;}
+
 .hero {
     margin-top: 15%;
 
@@ -11,3 +13,29 @@
     }
 }
 
+.intro {
+    margin-top: 400px;
+
+    .card-img-top {
+        margin-top: 60px;
+        width: 180px;
+        margin-bottom: 60px;
+        z-index: 1;
+    }
+}
+
+.card-banner {
+    position: relative;
+    width: 100%;
+}
+
+.card-banner::before {
+    content: "";
+    inset: 0;
+    position: absolute;
+    background: linear-gradient(rgba(0, 0, 0, 0), rgb(224, 34, 31, 0.5)), url(../assets/img/Poké_Ball_icon.svg.webp);
+    background-size: 54px;
+    opacity: 0.33;
+    width: 100%;
+    z-index: 0;
+}
