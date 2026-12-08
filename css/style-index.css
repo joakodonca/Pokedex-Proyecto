@@ -1,8 +1,13 @@
-h1, .intro-titular {text-shadow: 0 0 8px #000;}
+.intro-titular {text-shadow: 0 0 8px #000;}
 
 .hero {
-    margin-top: 15%;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0.15) 75%), url(../assets/img/index-hero-banner.webp);
+    background-size: cover;
+    background-position: center;
+    padding: 12vw 0;
+    box-shadow: 0 12px 8px rgba(0, 0, 0, 0.75);
 
+    .hero-descripcion {filter: drop-shadow(0 0 8px #000);}
     .btn {
         font-size: 24px;
         font-weight: 600;
@@ -13,14 +18,31 @@ h1, .intro-titular {text-shadow: 0 0 8px #000;}
     }
 }
 
+/* animacion iconos */
+@keyframes flotar {
+    from {
+        transform: translateY(0px);
+    }
+    to {
+        transform: translateY(16px);
+    }
+}
+
 .intro {
     margin-top: 400px;
 
     .card-img-top {
         margin-top: 60px;
-        width: 180px;
+        width: 200px;
         margin-bottom: 60px;
         z-index: 1;
+        filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.5));
+        animation: flotar 2s ease-in-out infinite alternate;
+        transition-duration: 300ms;
+
+        &:hover {
+            scale: 1.05;
+        }
     }
 }
 
