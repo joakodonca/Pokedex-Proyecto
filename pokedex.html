@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style-main.css">
     <link rel="stylesheet" href="css/style-index.css">
+    <link rel="stylesheet" href="css/style-pokedex.css">
     <title>PROYECTO POKEWEB</title>
 </head>
 <body>
@@ -40,7 +41,44 @@
         </nav>
     </header>
 
-    <main>
+    <main class="container-fluid px-3 px-md-5 py-4">
+        <h2 class="text-center text-uppercase fw-bold mb-4 titulo-pokedex">Aquí puedes buscar tu pokémon favorito por tipo o nombre</h2>
+
+        <section class="row g-3 justify-content-center align-items-center mx-auto busqueda-pokedex" aria-label="Buscador de Pokémon">
+            <form class="col-12 px-0" id="pokemonSearchForm">
+                <div class="formulario-busqueda-pokemon">
+                    <select class="form-select selector-tipo-pokemon text-uppercase fw-bold text-center" id="pokemonTypeSelect" aria-label="Filtrar por tipo">
+                        <option value="" selected disabled hidden>Busca por tipos</option>
+                        <option value="">Todos</option>
+                        <option value="normal">Normal</option>
+                        <option value="fire">Fuego</option>
+                        <option value="water">Agua</option>
+                        <option value="electric">Eléctrico</option>
+                        <option value="grass">Planta</option>
+                        <option value="ice">Hielo</option>
+                        <option value="fighting">Lucha</option>
+                        <option value="poison">Veneno</option>
+                        <option value="ground">Tierra</option>
+                        <option value="flying">Volador</option>
+                        <option value="psychic">Psíquico</option>
+                        <option value="bug">Bicho</option>
+                        <option value="rock">Roca</option>
+                        <option value="ghost">Fantasma</option>
+                        <option value="dragon">Dragón</option>
+                        <option value="dark">Siniestro</option>
+                        <option value="steel">Acero</option>
+                        <option value="fairy">Hada</option>
+                    </select>
+                    <input type="search" class="form-control entrada-busqueda-pokemon" id="pokemonSearchInput" aria-label="Nombre o número del Pokémon" placeholder="Busca por nombre o número de Pokémon" autocomplete="off">
+                    <button type="submit" class="btn boton-enviar-busqueda" aria-label="Buscar">
+                        <img src="assets/icons/lupa.png" alt="" aria-hidden="true">
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="mt-5 resultados-pokedex" id="pokemonResults" aria-live="polite">
+        </section>
     </main>
     
     <!-- scripts -->

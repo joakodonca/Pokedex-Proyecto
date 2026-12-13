@@ -1,0 +1,191 @@
+/* pokédex */
+.titulo-pokedex {
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  text-shadow: 0 0 4px #0000008c;
+}
+
+.busqueda-pokedex {
+  width: 100%;
+  max-width: 1300px;
+}
+
+.selector-tipo-pokemon {
+  flex: 0 0 280px;
+  height: 64px;
+  font-size: 1.1rem;
+  background-color: #00000000;
+  color: #000000;
+  border: 0;
+  border-radius: 0;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+.formulario-busqueda-pokemon {
+  display: flex;
+  align-items: center;
+  height: 84px;
+  background: #e0221f;
+  padding: 10px;
+  border-radius: 50rem;
+}
+
+.entrada-busqueda-pokemon {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 64px;
+  border: 0;
+  border-radius: 50rem;
+  font-size: 1.1rem;
+}
+
+.selector-tipo-pokemon option {
+  color: #111111;
+  background: #ffffff;
+}
+
+.boton-enviar-busqueda {
+  flex: 0 0 64px;
+  height: 64px;
+  padding: 0;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.boton-enviar-busqueda:hover {
+  background: #f4f4f4;
+}
+
+.boton-enviar-busqueda img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.resultados-pokedex {
+  width: 100%;
+  max-width: 1300px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tarjeta-pokemon {
+  width: 100%;
+  min-width: 0;
+  background: #eeeeee;
+  color: #111111;
+  border-radius: 2px;
+  box-shadow: 0 8px 20px #00000014;
+}
+
+.resultados-pokedex > .tarjeta-pokemon:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 240px;
+}
+
+.imagen-tarjeta-pokemon {
+  width: min(204px, 100%);
+  height: 224px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.imagen-tarjeta-pokemon img {
+  display: block;
+  width: min(190px, 100%);
+  height: 190px;
+  object-fit: contain;
+  margin: 17px auto;
+}
+
+.informacion-tarjeta-pokemon {
+  height: 112px;
+}
+
+.numero-pokemon {
+  color: #777777;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.nombre-pokemon {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.tipo-pokemon {
+  min-width: 82px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  color: #111111;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.tipo-pokemon.planta { background: #91d75a; }
+.tipo-pokemon.veneno { background: #c7a6d8; }
+.tipo-pokemon.fuego { background: #ff9d55; }
+.tipo-pokemon.agua { background: #73a7df; }
+.tipo-pokemon.electrico { background: #f7d64a; }
+.tipo-pokemon.hielo { background: #96d8d8; }
+.tipo-pokemon.lucha { background: #d68a82; }
+.tipo-pokemon.tierra { background: #dfca72; }
+.tipo-pokemon.volador { background: #b6a7ef; }
+.tipo-pokemon.psiquico { background: #f890aa; }
+.tipo-pokemon.bicho { background: #b9c34a; }
+.tipo-pokemon.roca { background: #d1bc67; }
+.tipo-pokemon.fantasma { background: #9e99c9; }
+.tipo-pokemon.dragon { background: #8177e5; }
+.tipo-pokemon.siniestro { background: #9c8f86; }
+.tipo-pokemon.acero { background: #b3bbc0; }
+.tipo-pokemon.hada { background: #f3a6d0; }
+.tipo-pokemon.normal { background: #c9c4b7; }
+
+@media (max-width: 900px) {
+  .resultados-pokedex {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .resultados-pokedex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formulario-busqueda-pokemon {
+    height: 70px;
+  }
+
+  .entrada-busqueda-pokemon {
+    height: 50px;
+  }
+
+  .boton-enviar-busqueda {
+    flex-basis: 50px;
+    height: 50px;
+    margin-left: 6px;
+  }
+
+  .selector-tipo-pokemon {
+    flex-basis: 190px;
+    height: 50px;
+    font-size: 0.72rem;
+  }
+
+  .boton-enviar-busqueda img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 400px) {
+  .resultados-pokedex {
+    grid-template-columns: 1fr;
+  }
+}
