@@ -1,19 +1,194 @@
 "use strict";
 
-async function obtenerDatosPokemon() {
-    
-    try {
-        const peticion = await fetch("https://pokeapi.co/api/v2/pokemon?limit=151"); // llamando a la primera generacion
-        if (!peticion.ok) {
-            throw new Error("Error al cargar los pokémon.");
-        }
-        // datos formateados
-        const datosPokemon = await peticion.json();
-        console.log(datosPokemon);
-    }
-    catch (error) {
-        console.error(error);
-    }
+const nombresTipos = {
+    normal: "Normal",
+    fire: "Fuego",
+    water: "Agua",
+    electric: "Eléctrico",
+    grass: "Planta",
+    ice: "Hielo",
+    fighting: "Lucha",
+    poison: "Veneno",
+    ground: "Tierra",
+    flying: "Volador",
+    psychic: "Psíquico",
+    bug: "Bicho",
+    rock: "Roca",
+    ghost: "Fantasma",
+    dragon: "Dragón",
+    dark: "Siniestro",
+    steel: "Acero",
+    fairy: "Hada"
 };
 
-obtenerDatosPokemon();
+const clasesTipos = {
+    normal: "normal",
+    fire: "fuego",
+    water: "agua",
+    electric: "electrico",
+    grass: "planta",
+    ice: "hielo",
+    fighting: "lucha",
+    poison: "veneno",
+    ground: "tierra",
+    flying: "volador",
+    psychic: "psiquico",
+    bug: "bicho",
+    rock: "roca",
+    ghost: "fantasma",
+    dragon: "dragon",
+    dark: "siniestro",
+    steel: "acero",
+    fairy: "hada"
+};
+
+const formularioBusqueda = document.querySelector("#pokemonSearchForm");
+const entradaBusqueda = document.querySelector("#pokemonSearchInput");
+const selectorTipo = document.querySelector("#pokemonTypeSelect");
+const botonEnfocarBusqueda = document.querySelector("#focusSearch");
+const resultadosPokemon = document.querySelector("#pokemonResults");
+
+function formatearNumeroPokemon(valor) {
+    return `N.º ${String(valor).padStart(4, "0")}`;
+}
+
+async function obtenerDatosPokemon(url) {
+    const respuesta = await fetch(url);
+    if (!respuesta.ok) throw new Error("No se pudieron cargar los datos del Pokémon.");
+    return respuesta.json();
+}
+
+async function obtenerVariosPokemones(urls) {
+    const pokemones = [];
+    const tamanoGrupo = 10;
+
+    for (let inicio = 0; inicio < urls.length; inicio += tamanoGrupo) {
+        const urlsGrupo = urls.slice(inicio, inicio + tamanoGrupo);
+        const pokemonesGrupo = await Promise.all(urlsGrupo.map((url) => obtenerDatosPokemon(url)));
+        pokemones.push(...pokemonesGrupo);
+    }
+
+    return pokemones;
+}
+
+function crearTarjetaPokemon(pokemon) {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "card tarjeta-pokemon border-0";
+
+    const contenedorImagen = document.createElement("div");
+    contenedorImagen.className = "imagen-tarjeta-pokemon mx-auto mt-3";
+
+    const imagen = document.createElement("img");
+    imagen.className = "img-fluid";
+    imagen.alt = pokemon.name;
+    const urlImagen = pokemon.sprites.other?.["official-artwork"]?.front_default
+        || pokemon.sprites.front_default;
+    if (urlImagen) imagen.src = urlImagen;
+    contenedorImagen.appendChild(imagen);
+    tarjeta.appendChild(contenedorImagen);
+
+    const informacion = document.createElement("div");
+    informacion.className = "card-body informacion-tarjeta-pokemon";
+
+    const numero = document.createElement("p");
+    numero.className = "numero-pokemon mb-1";
+    numero.textContent = formatearNumeroPokemon(pokemon.id);
+    informacion.appendChild(numero);
+
+    const nombre = document.createElement("h3");
+    nombre.className = "nombre-pokemon card-title";
+    nombre.textContent = pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1);
+    informacion.appendChild(nombre);
+
+    const tipos = document.createElement("div");
+    tipos.className = "d-flex gap-2 tipos-pokemon";
+    pokemon.types.forEach(({ type: tipo }) => {
+        const etiqueta = document.createElement("span");
+        etiqueta.className = `tipo-pokemon ${clasesTipos[tipo.name] || "otro"}`;
+        etiqueta.textContent = nombresTipos[tipo.name] || tipo.name;
+        tipos.appendChild(etiqueta);
+    });
+    informacion.appendChild(tipos);
+    tarjeta.appendChild(informacion);
+
+    return tarjeta;
+}
+
+function mostrarPokemones(pokemones) {
+    resultadosPokemon.replaceChildren(...pokemones.map(crearTarjetaPokemon));
+}
+
+function actualizarEtiquetaTipoPokemon(pokemon) {
+    const opcionInicial = selectorTipo?.options[0];
+    if (!opcionInicial) return;
+
+    opcionInicial.textContent = pokemon.types
+        .map(({ type: tipo }) => nombresTipos[tipo.name] || tipo.name)
+        .join(" / ");
+    selectorTipo.selectedIndex = 0;
+}
+
+async function cargarPokemonesIniciales() {
+    try {
+        const datos = await obtenerDatosPokemon("https://pokeapi.co/api/v2/pokemon?limit=20");
+        const urls = datos.results.map(({ url }) => url);
+        const pokemones = await obtenerVariosPokemones(urls);
+        mostrarPokemones(pokemones);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function cargarPokemon(consulta, mostrarErrorBusqueda = true) {
+    const consultaNormalizada = String(consulta).trim().toLowerCase();
+    if (!consultaNormalizada) return;
+
+    try {
+        const pokemon = await obtenerDatosPokemon(
+            `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(consultaNormalizada)}`
+        );
+        actualizarEtiquetaTipoPokemon(pokemon);
+        mostrarPokemones([pokemon]);
+    } catch (error) {
+        console.error(error);
+        if (mostrarErrorBusqueda) {
+            entradaBusqueda.setCustomValidity("Pokémon no encontrado");
+            entradaBusqueda.reportValidity();
+            entradaBusqueda.setCustomValidity("");
+        }
+    }
+}
+
+async function filtrarPorTipo(tipo) {
+    if (!tipo) return;
+
+    try {
+        const datos = await obtenerDatosPokemon(`https://pokeapi.co/api/v2/type/${encodeURIComponent(tipo)}`);
+        const urls = datos.pokemon
+            .map(({ pokemon }) => pokemon.url)
+            .filter((url) => Number(url.split("/").filter(Boolean).pop()) <= 151);
+        const pokemones = await obtenerVariosPokemones(urls);
+        mostrarPokemones(pokemones);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+formularioBusqueda?.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    cargarPokemon(entradaBusqueda.value);
+});
+
+selectorTipo?.addEventListener("change", () => {
+    if (selectorTipo.value) {
+        filtrarPorTipo(selectorTipo.value);
+    } else {
+        selectorTipo.options[0].textContent = "Busca por tipos";
+        selectorTipo.selectedIndex = 0;
+        cargarPokemonesIniciales();
+    }
+});
+
+botonEnfocarBusqueda?.addEventListener("click", () => entradaBusqueda?.focus());
+
+if (resultadosPokemon) cargarPokemonesIniciales();
