@@ -1,0 +1,63 @@
+.titular-gestor {
+    text-shadow: 0 0 4px #000;
+}
+
+/* barra de busqueda */
+.barra-busqueda {
+    display: flex;
+    background-color: rgb(224, 34, 31);
+    padding: 8px;
+    border-radius: 20px;
+    width: clamp(300px, 55vw, 640px);
+    align-items: center;
+}
+
+.entrada-busqueda {
+    border-radius: 15px;
+    height: 48px;
+}
+
+.boton-buscar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+    border-radius: 10px;
+    img {width: 24px; height: 24px;}
+}
+
+/* menu del gestor */
+.marco-equipo-pokemon {
+    background-color: #fff;
+    padding: 10px;
+    border-radius: 16px;
+}
+
+.titular-marco-equipo {
+    color: #000;
+}
+
+.pantalla-pokemon-seleccionados {
+    background-color: #ddd;
+}
+
+.mostrador-pokemon {
+    background-color: #fff;
+}
+
+.pokemon-miembro-equipo {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    background-color: #eee;
+    img {
+        width: 100px;
+        opacity: 0.3;
+    }
+}
+
+.mostrador-pokemon {
+    width: 760px;
+    height: 500px;
+    border-radius: 12px;
+}
