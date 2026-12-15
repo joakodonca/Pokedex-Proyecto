@@ -102,3 +102,71 @@ p {
         &.active {color: rgb(224, 34, 31); border-bottom: 4px solid rgb(224, 34, 31);}
     }
 }
+
+/* modal login */
+.modal-header, .modal-footer {
+  background-color: rgb(224, 34, 31);
+  color: #fff;
+}
+
+.modal-header .nav-link {
+  color: #fff;
+}
+
+.modal-body {
+  background-color: #eee;
+  color: #111;
+}
+
+#formulario-login h4 {
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+}
+
+#formulario-login .col-form-label {
+  font-size: clamp(0.85rem, 1.1vw, 0.98rem);
+  line-height: 1.25;
+}
+
+#formulario-login .input-group {
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+}
+
+#formulario-login .input-group-text,
+#formulario-login .form-control {
+  height: clamp(36px, 4.5vh, 44px);
+  font-size: inherit;
+  padding-block: clamp(4px, 0.6vh, 8px);
+}
+
+#formulario-login .input-group-text {
+  width: clamp(36px, 4vw, 44px);
+  justify-content: center;
+  padding-inline: 0;
+}
+
+#formulario-login .input-group-text img {
+  width: clamp(16px, 1.8vw, 20px);
+  height: clamp(16px, 1.8vw, 20px);
+  object-fit: contain;
+}
+
+#formulario-login .modal-footer img {
+  width: clamp(32px, 4vw, 48px);
+  height: clamp(32px, 4vw, 48px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+#formulario-login .modal-footer h5 {
+  font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+}
+
+#formulario-login .modal-footer .btn {
+  font-size: clamp(0.82rem, 1vw, 0.95rem);
+  padding: clamp(7px, 1vh, 10px) clamp(12px, 1.8vw, 20px);
+}
+
+.boton-iniciar-sesion {
+  background-color: #eee;
+  color: rgb(224, 34, 31);
+}
