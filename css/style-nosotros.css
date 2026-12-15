@@ -1,0 +1,108 @@
+.seccion-titular {
+    text-shadow: 0 0 8px #000;
+}
+
+.hero-nosotros {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.65) 50%, rgba(0, 0, 0, 0.2) 85%), url(../assets/img/index-hero-banner.webp);
+    background-size: cover;
+    background-position: center;
+    padding: 7vw 0;
+    box-shadow: 0 12px 8px rgba(0, 0, 0, 0.75);
+}
+
+.hero-nosotros .hero-descripcion {
+    filter: drop-shadow(0 0 8px #000);
+}
+
+@keyframes flotar {
+    from {
+        transform: translateY(0px);
+    }
+    to {
+        transform: translateY(12px);
+    }
+}
+
+.card-banner {
+    position: relative;
+    width: 100%;
+}
+
+.card-banner.background-2::before {
+    background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(224, 34, 31, 0.5)), url(../assets/img/background-2.webp);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.4;
+}
+
+.banner-compacto {
+    padding: 35px 0;
+}
+
+.icono-flotante {
+    width: 130px;
+    z-index: 1;
+    filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.5));
+    animation: flotar 2s ease-in-out infinite alternate;
+    transition: transform 300ms ease;
+}
+
+.icono-flotante:hover {
+    transform: scale(1.05);
+}
+
+.objetivo-box {
+    background-color: rgba(0, 0, 0, 0.25);
+    border-left: 4px solid rgb(224, 34, 31);
+    border-radius: 6px;
+}
+
+.banner-avatar {
+    padding: 30px 0;
+}
+
+.avatar-dev {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    z-index: 1;
+    filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
+    transition: transform 300ms ease;
+}
+
+.card:hover .avatar-dev {
+    transform: rotate(15deg) scale(1.08);
+}
+
+.rol-badge {
+    color: rgb(224, 34, 31);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+}
+
+.tech-card {
+    border-bottom: 4px solid rgb(224, 34, 31);
+    transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.tech-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+.img-objetivo {
+    position: relative;
+    z-index: 2;
+    width: 110px;
+    height: auto;
+    margin: 24px 0;
+    filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.5));
+    animation: flotar 2s ease-in-out infinite alternate;
+    transition: transform 300ms ease;
+}
+
+.img-objetivo:hover {
+    transform: scale(1.05);
+}
