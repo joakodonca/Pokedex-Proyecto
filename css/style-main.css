@@ -166,7 +166,12 @@ p {
   padding: clamp(7px, 1vh, 10px) clamp(12px, 1.8vw, 20px);
 }
 
-.boton-iniciar-sesion {
+.boton-enviar-datos-usuario {
+  background-color: rgb(224, 34, 31);
+  color: #fff;
+}
+
+.boton-cancelar {
   background-color: #eee;
   color: rgb(224, 34, 31);
 }
