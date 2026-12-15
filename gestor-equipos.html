@@ -6,7 +6,7 @@
     <!-- estilos -->
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style-main.css">
-    <link rel="stylesheet" href="css/style-index.css">
+    <link rel="stylesheet" href="css/style-gestor-equipos.css">
     <title>PROYECTO POKEWEB</title>
 </head>
 <body>
@@ -41,6 +41,58 @@
     </header>
 
     <main>
+        <!-- titular y barra de busqueda -->
+        <h2 class="titular-gestor my-5 text-center">ARMA TU EQUIPO FAVORITO</h2>
+        <div class="barra-busqueda mx-auto mb-5">
+            <input type="search" class="entrada-busqueda form-control shadow-none me-4" id="entradaBusqueda">
+            <button class="btn boton-buscar">
+                <img src="assets/icons/lupa.png" alt="">
+            </button>
+        </div>
+
+        <!-- menu del gestor -->
+        <section class="menu-gestor row justify-content-center align-items-start g-4 mb-5 mx-auto">
+            <div class="menu-equipo col-12 col-md-5 col-lg-4 col-xl-3">
+                <div class="marco-equipo-pokemon shadow">
+                    <h3 class="titular-marco-equipo text-center">TU EQUIPO</h3>
+                    <div class="pantalla-pokemon-seleccionados row row-cols-3 row-cols-md-2 g-2">
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot1">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot2">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot3">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot4">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot5">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="pokemon-miembro-equipo" id="equipoSlot6">
+                                <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn mt-2">GUARDAR EQUIPO</button>
+            </div>
+            <!-- nota: NO FUNCIONAL AUN -->
+            <div class="mostrador-pokemon g-3"></div>
+        </section>
     </main>
     
     <!-- scripts -->
