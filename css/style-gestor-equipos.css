@@ -178,7 +178,7 @@
 .equipo-guardado {
     display: flex;
     min-width: 0;
-    min-height: 78px;
+    min-height: 102px;
     flex-direction: column;
     gap: 4px;
     padding: 9px;
@@ -206,15 +206,18 @@
     outline-offset: 2px;
 }
 
-.equipo-guardado-resumen {
-    display: -webkit-box;
-    overflow: hidden;
+.equipo-guardado-imagen {
+    align-self: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #f1f3f5;
+    object-fit: contain;
+}
+
+.equipo-guardado-vacio {
     color: #5f6b75;
     font-size: 0.76rem;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
 }
 
 .equipo-guardado-estado {
@@ -223,46 +226,83 @@
     font-weight: 700;
 }
 
-#modalGuardarEquipo .modal-content {
+#borrarEquipoGuardado {
+    border: 2px solid #dc3545;
+    background: #dc3545;
+    color: #fff;
+}
+
+#borrarEquipoGuardado:hover:not(:disabled) {
+    border-color: #b02a37;
+    background: #bb2d3b;
+    color: #fff;
+}
+
+#borrarEquipoGuardado:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+#modalGuardarEquipo .modal-content,
+#modalBorrarEquipo .modal-content {
     overflow: hidden;
     border: 0;
     border-radius: 18px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
 }
 
-#modalGuardarEquipo .modal-header {
+#modalGuardarEquipo .modal-header,
+#modalBorrarEquipo .modal-header {
     padding: 1rem 1.25rem;
 }
 
-#modalGuardarEquipo .modal-title {
+#modalGuardarEquipo .modal-title,
+#modalBorrarEquipo .modal-title {
     font-weight: 700;
 }
 
-#modalGuardarEquipo .modal-body {
+#modalGuardarEquipo .modal-body,
+#modalBorrarEquipo .modal-body {
     padding: 1.75rem 1.25rem;
     text-align: center;
     font-size: 1.05rem;
 }
 
-#modalGuardarEquipo .modal-footer {
+#modalGuardarEquipo .modal-footer,
+#modalBorrarEquipo .modal-footer {
     justify-content: center;
     gap: 0.5rem;
     background-color: #fff;
 }
 
-#modalGuardarEquipo .modal-footer .btn {
+#modalGuardarEquipo .modal-footer .btn,
+#modalBorrarEquipo .modal-footer .btn {
     min-width: 140px;
 }
 
-#modalGuardarEquipo .boton-cancelar {
+#modalGuardarEquipo .boton-cancelar,
+#modalBorrarEquipo .boton-cancelar {
     border: 2px solid rgb(224, 34, 31);
     background-color: #fff;
     color: rgb(224, 34, 31);
 }
 
-#modalGuardarEquipo .boton-enviar-datos-usuario {
+#modalGuardarEquipo .boton-enviar-datos-usuario,
+#modalBorrarEquipo .boton-enviar-datos-usuario {
     border: 2px solid rgb(224, 34, 31);
     background-color: rgb(224, 34, 31);
+    color: #fff;
+}
+
+#modalBorrarEquipo .boton-borrar-equipo-confirmar {
+    border: 2px solid #dc3545;
+    background-color: #dc3545;
+    color: #fff;
+}
+
+#modalBorrarEquipo .boton-borrar-equipo-confirmar:hover {
+    border-color: #b02a37;
+    background-color: #bb2d3b;
     color: #fff;
 }
 
