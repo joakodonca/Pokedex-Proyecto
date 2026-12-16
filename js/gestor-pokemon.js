@@ -33,6 +33,7 @@
 
     // Evita solicitudes repetidas y descarta resultados de búsquedas anteriores.
     let solicitudActual = 0;
+    let graficoEstadisticasActual = null;
     const cachePokemon = new Map();
 
     // Crea elementos HTML y, si se indica, agrega texto sin interpretarlo como HTML.
@@ -333,8 +334,17 @@
             principal.append(panelImagen, contenido);
 
             // Coloca el árbol de evoluciones bajo la ficha principal.
-            const inferior = crearElemento("div", "d-grid gap-3");
-            inferior.appendChild(evoluciones);
+            const inferior = crearElemento("div", "row g-3 align-items-stretch");
+            const colEstadisticas = crearElemento("div", "col-12 col-md-6 d-flex");
+            const estadisticas = crearEstadisticas(pokemon);
+            estadisticas.classList.add("w-100");
+            colEstadisticas.appendChild(estadisticas);
+
+            const colEvoluciones = crearElemento("div", "col-12 col-md-6 d-flex");
+            evoluciones.classList.add("w-100");
+            colEvoluciones.appendChild(evoluciones);
+
+            inferior.append(colEstadisticas, colEvoluciones);
             ficha.append(titulo, principal, inferior);
             mostrador.replaceChildren(ficha);
 
@@ -350,6 +360,10 @@
                     "No se encontró el Pokémon o no fue posible cargar sus datos. Intenta nuevamente."
                 )
             );
+            if (graficoEstadisticasActual) {
+                graficoEstadisticasActual.destroy();
+                graficoEstadisticasActual = null;
+            }
         }
     }
 
@@ -361,4 +375,125 @@
 
     // Al abrir el gestor, restaura el último Pokémon o muestra Bulbasaur por defecto.
     cargarPokemon(localStorage.getItem("pokemonSeleccionado") || "bulbasaur");
+
+    function crearEstadisticas(pokemon) {
+        const seccion = crearElemento("section", "estadisticas-pokemon d-flex flex-column justify-content-between");
+        seccion.appendChild(crearElemento("h4", "m-0", "Puntos de base"));
+
+        const contenedorCanvas = crearElemento("div", "contenedor-grafico-estadisticas mt-2");
+        const canvas = document.createElement("canvas");
+        canvas.id = "graficoPuntosBase";
+        canvas.setAttribute("aria-label", `Puntos de base de ${pokemon.name}`);
+        contenedorCanvas.appendChild(canvas);
+        seccion.appendChild(contenedorCanvas);
+
+        const ordenStats = [
+            "hp",
+            "attack",
+            "defense",
+            "special-attack",
+            "special-defense",
+            "speed"
+        ];
+        const etiquetasCortas = [
+            "PS",
+            "Ataque",
+            "Defensa",
+            ["Ataque", "Especial"],
+            ["Defensa", "Especial"],
+            "Velocidad"
+        ];
+
+        const mapaStats = new Map(pokemon.stats.map(item => [item.stat.name, item.base_stat]));
+        const valores = ordenStats.map(clave => mapaStats.get(clave) ?? 0);
+        const maximoEscala = 255;
+        const restante = valores.map(valor => Math.max(0, maximoEscala - valor));
+
+        if (graficoEstadisticasActual) {
+            graficoEstadisticasActual.destroy();
+        }
+
+        const subdivisionesBarra = {
+            id: "segmentosPuntosBase",
+            afterDatasetsDraw(chart) {
+                const {ctx, chartArea} = chart;
+                if (!chartArea) return;
+
+                const {left, right, top, bottom} = chartArea;
+                const nSegmentos = 15;
+                const alturaSegmento = (bottom - top) / nSegmentos;
+
+                ctx.save();
+                ctx.strokeStyle = "#a4a4a4";
+                ctx.lineWidth = 3;
+
+                for (let i = 1; i < nSegmentos; i++) {
+                    const y = top + i * alturaSegmento;
+                    ctx.beginPath();
+                    ctx.moveTo(left, y);
+                    ctx.lineTo(right, y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        };
+
+        graficoEstadisticasActual = new Chart(canvas, {
+            type: "bar",
+            data: {
+                labels: etiquetasCortas,
+                datasets: [
+                    {
+                        label: "Base",
+                        data: valores,
+                        backgroundColor: "#30a7d7",
+                        barPercentage: 0.78,
+                        categoryPercentage: 0.92
+                    },
+                    {
+                        label: "Restante",
+                        data: restante,
+                        backgroundColor: "#ffffff",
+                        barPercentage: 0.78,
+                        categoryPercentage: 0.92
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: 350,
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {
+                        filter: item => item.datasetIndex === 0,
+                        callbacks: {
+                            label: ctx => `${ctx.parsed.y} pts`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: {display: false},
+                        border: {display: false},
+                        ticks: {
+                            color: "#17212b",
+                            font: {size: 10, weight: "bold"},
+                            maxRotation: 0,
+
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        min: 0,
+                        max: maximoEscala,
+                        display: false
+                    }
+                }
+            },
+            plugins: [subdivisionesBarra]
+        })
+        return seccion;
+    }
 })();
