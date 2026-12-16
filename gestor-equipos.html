@@ -180,13 +180,36 @@
                         </div>
                     </div>
                 </div>
-                <button class="btn mt-2">GUARDAR EQUIPO</button>
+                <div class="acciones-equipo d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-success" id="seleccionarPokemon" disabled>Seleccionar Pokémon</button>
+                    <button type="button" class="btn btn-danger" id="borrarPokemon" disabled>Borrar Pokémon</button>
+                </div>
+                <button type="button" class="btn w-100 mt-2" id="guardarEquipo">GUARDAR EQUIPO</button>
             </div>
             <section class="mostrador-pokemon bg-white col-12 col-lg-8" id="mostradorPokemon" aria-live="polite">
                 <p class="estado-detalle-pokemon">Cargando Pokémon...</p>
             </section>
         </section>
     </main>
+
+    <div class="modal fade" id="modalGuardarEquipo" tabindex="-1" aria-labelledby="tituloModalGuardarEquipo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloModalGuardarEquipo">Guardar equipo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="mensajeModalGuardarEquipo"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn boton-cancelar" id="cancelarModalGuardarEquipo" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn boton-enviar-datos-usuario" id="confirmarModalGuardarEquipo">Sí, guardar equipo</button>
+                    <button type="button" class="btn boton-enviar-datos-usuario d-none" id="cerrarModalGuardarEquipo" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- scripts -->
     <script src="js/gestor-pokemon.js"></script>

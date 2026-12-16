@@ -1,15 +1,12 @@
 "use strict";
 
-// Encapsula la lógica para no mezclar variables con los otros scripts del sitio.
 (() => {
     const formulario = document.querySelector("#busquedaPokemonGestor");
     const entrada = document.querySelector("#entradaBusqueda");
     const mostrador = document.querySelector("#mostradorPokemon");
 
-    // Este script solo se ejecuta en la página del gestor de equipos.
     if (!formulario || !entrada || !mostrador) return;
 
-    // Convierte los nombres y estadísticas que devuelve la API a etiquetas en español.
     const nombresTipos = {
         normal: "Normal",
         fire: "Fuego",
@@ -31,11 +28,152 @@
         fairy: "Hada"
     };
 
-    // Evita solicitudes repetidas y descarta resultados de búsquedas anteriores.
     let solicitudActual = 0;
     const cachePokemon = new Map();
 
-    // Crea elementos HTML y, si se indica, agrega texto sin interpretarlo como HTML.
+    let pokemonActual = null;
+    let equipoPokemon = [];
+    const claveEquipo = "pokeweb_equipo";
+
+    const botonesSlots = Array.from(document.querySelectorAll(".pokemon-miembro-equipo"));
+    const botonSeleccionarPokemon = document.querySelector("#seleccionarPokemon");
+    const botonBorrarPokemon = document.querySelector("#borrarPokemon");
+    const botonGuardarEquipo = document.querySelector("#guardarEquipo");
+    const modalGuardarEquipo = document.querySelector("#modalGuardarEquipo");
+    const tituloModalGuardarEquipo = document.querySelector("#tituloModalGuardarEquipo");
+    const mensajeModalGuardarEquipo = document.querySelector("#mensajeModalGuardarEquipo");
+    const botonCancelarModalGuardarEquipo = document.querySelector("#cancelarModalGuardarEquipo");
+    const botonConfirmarModalGuardarEquipo = document.querySelector("#confirmarModalGuardarEquipo");
+    const botonCerrarModalGuardarEquipo = document.querySelector("#cerrarModalGuardarEquipo");
+
+    function actualizarAccionesEquipo() {
+        const pokemonEnEquipo = pokemonActual
+            && equipoPokemon.includes(pokemonActual.name);
+        botonSeleccionarPokemon.disabled = !pokemonActual
+            || pokemonEnEquipo
+            || equipoPokemon.length >= 6;
+        botonBorrarPokemon.disabled = !pokemonEnEquipo;
+    }
+
+    function spriteEquipo(pokemon) {
+        return pokemon.sprites?.front_default || "assets/img/placeholder.png";
+    }
+
+    function mostrarEquipo() {
+        botonesSlots.forEach((slot, indice) => {
+            const nombre = equipoPokemon[indice];
+            if (!nombre) {
+                slot.className = "pokemon-miembro-equipo d-flex justify-content-center";
+                slot.removeAttribute("role");
+                slot.removeAttribute("aria-label");
+                slot.tabIndex = -1;
+                slot.replaceChildren();
+                const pokebola = document.createElement("img");
+                pokebola.src = "assets/img/Poké_Ball_icon.svg.webp";
+                pokebola.alt = "Slot vacío";
+                slot.appendChild(pokebola);
+                return;
+            }
+
+            slot.className = "pokemon-miembro-equipo ocupado d-flex align-items-center justify-content-center";
+            slot.setAttribute("role", "button");
+            slot.setAttribute("aria-label", `Mostrar información de ${nombre}`);
+            slot.tabIndex = 0;
+            obtenerPokemon(nombre).then(pokemon => {
+                if (equipoPokemon[indice] !== nombre) return;
+                const sprite = document.createElement("img");
+                sprite.src = spriteEquipo(pokemon);
+                sprite.alt = pokemon.name;
+                sprite.addEventListener("error", () => {
+                    sprite.src = "assets/img/placeholder.png";
+                }, { once: true });
+                slot.replaceChildren(sprite);
+            }).catch(() => {
+                if (equipoPokemon[indice] !== nombre) return;
+                const placeholder = document.createElement("img");
+                placeholder.src = "assets/img/placeholder.png";
+                placeholder.alt = nombre;
+                slot.replaceChildren(placeholder);
+            });
+        });
+    }
+
+    function cargarEquipoGuardado() {
+        try {
+            const equipo = JSON.parse(localStorage.getItem(claveEquipo));
+            equipoPokemon = Array.isArray(equipo) ? equipo.slice(0, 6) : [];
+        } catch {
+            equipoPokemon = [];
+        }
+        mostrarEquipo();
+    }
+
+    botonesSlots.forEach((slot, indice) => {
+        const seleccionarPokemonDelSlot = () => {
+            const nombre = equipoPokemon[indice];
+            if (nombre) cargarPokemon(nombre);
+        };
+
+        slot.addEventListener("click", seleccionarPokemonDelSlot);
+        slot.addEventListener("keydown", evento => {
+            if (evento.key !== "Enter" && evento.key !== " ") return;
+            evento.preventDefault();
+            seleccionarPokemonDelSlot();
+        });
+    });
+
+    botonSeleccionarPokemon.addEventListener("click", () => {
+        if (!pokemonActual || equipoPokemon.includes(pokemonActual.name)) return;
+        if (equipoPokemon.length >= 6) {
+            alert("El equipo ya tiene los 6 Pokémon.");
+            return;
+        }
+
+        equipoPokemon.push(pokemonActual.name);
+        mostrarEquipo();
+        actualizarAccionesEquipo();
+    });
+
+    botonBorrarPokemon.addEventListener("click", () => {
+        if (!pokemonActual) return;
+        const indice = equipoPokemon.indexOf(pokemonActual.name);
+        if (indice === -1) return;
+
+        equipoPokemon.splice(indice, 1);
+        mostrarEquipo();
+        actualizarAccionesEquipo();
+    });
+
+    botonGuardarEquipo.addEventListener("click", () => {
+        const equipoVacio = equipoPokemon.length === 0;
+        tituloModalGuardarEquipo.textContent = equipoVacio
+            ? "Equipo vacío"
+            : "Confirmar equipo";
+        mensajeModalGuardarEquipo.textContent = equipoVacio
+            ? "Selecciona un Pokémon primero."
+            : "¿Estás seguro de mantener este equipo?";
+        botonCancelarModalGuardarEquipo.classList.toggle("d-none", equipoVacio);
+        botonConfirmarModalGuardarEquipo.classList.toggle("d-none", equipoVacio);
+        botonCerrarModalGuardarEquipo.classList.toggle("d-none", !equipoVacio);
+        bootstrap.Modal.getOrCreateInstance(modalGuardarEquipo).show();
+    });
+
+    botonConfirmarModalGuardarEquipo.addEventListener("click", () => {
+        if (equipoPokemon.length === 0) {
+            return;
+        }
+
+        localStorage.setItem(claveEquipo, JSON.stringify(equipoPokemon));
+        tituloModalGuardarEquipo.textContent = "Equipo guardado";
+        mensajeModalGuardarEquipo.textContent = "Tu equipo se guardó correctamente.";
+        botonCancelarModalGuardarEquipo.classList.add("d-none");
+        botonConfirmarModalGuardarEquipo.classList.add("d-none");
+        botonCerrarModalGuardarEquipo.classList.remove("d-none");
+    });
+
+    cargarEquipoGuardado();
+    actualizarAccionesEquipo();
+
     function crearElemento(tag, className, texto) {
         const elemento = document.createElement(tag);
         if (className) elemento.className = className;
@@ -43,7 +181,6 @@
         return elemento;
     }
 
-    // Consulta un endpoint de PokéAPI y convierte errores HTTP en errores visibles.
     async function consultarApi(url) {
         const respuesta = await fetch(url);
         if (!respuesta.ok) {
@@ -52,8 +189,7 @@
         return respuesta.json();
     }
 
-    // Recupera un Pokémon por nombre o número y conserva la respuesta en caché.
-    async function obtenerPokemon(nombre) {
+    function obtenerPokemon(nombre) {
         const clave = String(nombre).toLowerCase();
         if (!cachePokemon.has(clave)) {
             cachePokemon.set(
@@ -64,15 +200,13 @@
         return cachePokemon.get(clave);
     }
 
-    // Busca una descripción o categoría en español y usa inglés como alternativa.
     function obtenerTextoEspecie(especie, campo, idiomaAlternativo) {
         const traducciones = especie[campo] || [];
         const entrada = traducciones.find(item => item.language.name === "es")
             || traducciones.find(item => item.language.name === idiomaAlternativo);
-        return entrada ? (entrada.flavor_text || entrada.genus || "").replace(/[\f\n]/g, " ") : "";
+        return entrada ? (entrada.flavor_text || "").replace(/[\f\n]/g, " ") : "";
     }
 
-    // Traduce el valor de género de PokéAPI a porcentajes legibles.
     function obtenerGenero(rate) {
         if (rate === -1) return "Sin género";
         const porcentajeHembra = rate * 12.5;
@@ -82,7 +216,6 @@
         return `Macho ${porcentajeMacho}% / Hembra ${porcentajeHembra}%`;
     }
 
-    // Construye una etiqueta visual para un tipo, con su traducción y clase CSS.
     function crearEtiquetaTipo(nombre) {
         return crearElemento(
             "span",
@@ -91,14 +224,12 @@
         );
     }
 
-    // Calcula las debilidades combinando las relaciones de todos los tipos del Pokémon.
     async function obtenerDebilidades(tipos) {
         const respuestas = await Promise.all(
             tipos.map(({ type }) => consultarApi(type.url))
         );
         const multiplicadores = new Map();
 
-        // Acumula el daño que recibe un tipo de ataque contra cada tipo defensor.
         const acumularMultiplicador = (nombreTipo, factor) => {
             const valorActual = multiplicadores.has(nombreTipo)
                 ? multiplicadores.get(nombreTipo)
@@ -123,7 +254,6 @@
             .sort((a, b) => b[1] - a[1]);
     }
 
-    // Convierte una cadena de evolución ramificada en rutas completas.
     function obtenerRutasEvolutivas(raiz) {
         function recorrer(nodo, ruta) {
             const rutaActual = ruta.concat(nodo.species.name);
@@ -133,7 +263,6 @@
         return recorrer(raiz, []);
     }
 
-    // Selecciona la ilustración oficial normal o shiny, con sprites alternativos.
     function imagenOficial(pokemon, shiny) {
         const artwork = pokemon.sprites.other?.["official-artwork"];
         return (shiny ? artwork?.front_shiny : artwork?.front_default)
@@ -141,13 +270,13 @@
             || "assets/img/placeholder.png";
     }
 
-    // Carga los Pokémon de cada ruta y crea tarjetas que permiten abrir su ficha.
     async function crearEvoluciones(cadena, numeroSolicitud) {
-        const seccion = crearElemento("section", "evoluciones-pokemon text-white");
-        seccion.appendChild(crearElemento("h4", "m-0", "Evoluciones"));
+        const seccion = crearElemento("section", "evoluciones-pokemon");
+        seccion.appendChild(crearElemento("h4", "titulo-evoluciones m-0", "Evoluciones"));
 
         const rutas = obtenerRutasEvolutivas(cadena);
         const pokemonPorNombre = new Map();
+
         const nombres = [...new Set(rutas.flat())];
 
         await Promise.all(nombres.map(async nombre => {
@@ -156,48 +285,63 @@
 
         if (numeroSolicitud !== solicitudActual) return seccion;
 
-        const lista = crearElemento(
-            "div",
-            "lista-evoluciones d-flex align-items-center justify-content-center flex-wrap"
-        );
-        rutas.forEach(ruta => {
-            const camino = crearElemento(
-                "div",
-                "ruta-evolutiva d-flex align-items-center justify-content-center flex-wrap w-100"
+        function crearTarjeta(nombre) {
+            const pokemon = pokemonPorNombre.get(nombre);
+            const tarjeta = crearElemento(
+                "button",
+                "tarjeta-evolucion d-flex flex-column align-items-center gap-1 text-center"
             );
-            ruta.forEach((nombre, indice) => {
-                const pokemon = pokemonPorNombre.get(nombre);
-                if (indice > 0) {
-                    camino.appendChild(crearElemento("span", "flecha-evolucion", "›"));
-                }
+            tarjeta.type = "button";
+            tarjeta.setAttribute("aria-label", `Mostrar información de ${nombre}`);
 
-                const tarjeta = crearElemento(
-                    "button",
-                    "tarjeta-evolucion d-flex flex-column align-items-center gap-1 p-1 border-0 rounded-3 bg-transparent text-white text-center"
-                );
-                tarjeta.type = "button";
-                tarjeta.dataset.pokemon = nombre;
-                tarjeta.setAttribute("aria-label", `Mostrar ${nombre}`);
+            const imagen = document.createElement("img");
+            imagen.className = "imagen-evolucion object-fit-contain";
+            imagen.src = imagenOficial(pokemon, false);
+            imagen.alt = nombre;
+            tarjeta.append(
+                imagen,
+                crearElemento("strong", "text-capitalize", nombre),
+                crearElemento("small", "", `N.º ${String(pokemon.id).padStart(4, "0")}`)
+            );
+            tarjeta.addEventListener("click", () => cargarPokemon(nombre));
+            return tarjeta;
+        }
 
-                const imagen = document.createElement("img");
-                imagen.className = "border border-3 border-white rounded-circle object-fit-contain";
-                imagen.src = imagenOficial(pokemon, false);
-                imagen.alt = nombre;
-                tarjeta.append(
-                    imagen,
-                    crearElemento("strong", "text-capitalize", nombre),
-                    crearElemento("small", "", `N.º ${String(pokemon.id).padStart(4, "0")}`)
+        function crearNodo(nodo) {
+            const cantidadHijos = nodo.evolves_to.length;
+            const claseNodo = cantidadHijos === 1
+                ? "nodo-evolutivo tiene-siguiente"
+                : cantidadHijos > 1
+                    ? "nodo-evolutivo tiene-ramas"
+                    : "nodo-evolutivo";
+            const elemento = crearElemento("div", claseNodo);
+            elemento.appendChild(crearTarjeta(nodo.species.name));
+
+            if (cantidadHijos === 1) {
+                elemento.append(
+                    crearElemento("span", "flecha-evolucion", "›"),
+                    crearNodo(nodo.evolves_to[0])
                 );
-                tarjeta.addEventListener("click", () => cargarPokemon(nombre));
-                camino.appendChild(tarjeta);
-            });
-            lista.appendChild(camino);
-        });
-        seccion.appendChild(lista);
+            } else if (cantidadHijos > 1) {
+                const ramas = crearElemento("div", "ramas-evolutivas");
+                nodo.evolves_to.forEach(siguiente => {
+                    const rama = crearElemento("div", "rama-evolutiva");
+                    rama.append(
+                        crearElemento("span", "flecha-evolucion", "↓"),
+                        crearNodo(siguiente)
+                    );
+                    ramas.appendChild(rama);
+                });
+                elemento.appendChild(ramas);
+            }
+
+            return elemento;
+        }
+
+        seccion.appendChild(crearNodo(cadena));
         return seccion;
     }
 
-    // Carga y presenta toda la información correspondiente al Pokémon buscado.
     async function cargarPokemon(consulta) {
         const termino = String(consulta).trim().toLowerCase();
         if (!termino) {
@@ -208,6 +352,9 @@
         }
 
         const numeroSolicitud = ++solicitudActual;
+        pokemonActual = null;
+        actualizarAccionesEquipo();
+
         mostrador.replaceChildren(crearElemento(
             "p",
             "estado-detalle-pokemon d-flex align-items-center justify-content-center text-center m-0",
@@ -215,7 +362,6 @@
         ));
 
         try {
-            // Los datos de especie y cadena evolutiva están en endpoints relacionados.
             const pokemon = await obtenerPokemon(termino);
             const especie = await consultarApi(pokemon.species.url);
             const cadena = await consultarApi(especie.evolution_chain.url);
@@ -228,7 +374,9 @@
 
             if (numeroSolicitud !== solicitudActual) return;
 
-            // Encabezado e imagen principal de la ficha.
+            pokemonActual = pokemon;
+            actualizarAccionesEquipo();
+
             const ficha = crearElemento("article", "detalle-pokemon d-grid");
             const titulo = crearElemento(
                 "h3",
@@ -253,7 +401,6 @@
             imagen.alt = pokemon.name;
             panelImagen.appendChild(imagen);
 
-            // Descripción, selector normal/shiny y datos generales.
             const contenido = crearElemento("div", "detalle-pokemon-contenido d-flex flex-column");
             const descripcion = obtenerTextoEspecie(especie, "flavor_text_entries", "en")
                 || "Descripción no disponible.";
@@ -308,7 +455,6 @@
             });
             contenido.appendChild(datos);
 
-            // Tipos y debilidades calculadas según las relaciones de combate.
             const seccionTipos = crearElemento("section", "d-grid gap-2");
             seccionTipos.appendChild(crearElemento("h4", "m-0", "Tipo"));
             const etiquetasTipos = crearElemento("div", "etiquetas-pokemon d-flex flex-wrap");
@@ -332,7 +478,6 @@
 
             principal.append(panelImagen, contenido);
 
-            // Coloca el árbol de evoluciones bajo la ficha principal.
             const inferior = crearElemento("div", "d-grid gap-3");
             inferior.appendChild(evoluciones);
             ficha.append(titulo, principal, inferior);
@@ -353,12 +498,10 @@
         }
     }
 
-    // Evita que el formulario recargue la página y realiza la búsqueda solicitada.
     formulario.addEventListener("submit", evento => {
         evento.preventDefault();
         cargarPokemon(entrada.value);
     });
 
-    // Al abrir el gestor, restaura el último Pokémon o muestra Bulbasaur por defecto.
     cargarPokemon(localStorage.getItem("pokemonSeleccionado") || "bulbasaur");
 })();
