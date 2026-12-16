@@ -309,14 +309,14 @@
             contenido.appendChild(datos);
 
             // Tipos y debilidades calculadas según las relaciones de combate.
-            const seccionTipos = crearElemento("section", "detalle-pokemon-seccion d-grid gap-2");
+            const seccionTipos = crearElemento("section", "d-grid gap-2");
             seccionTipos.appendChild(crearElemento("h4", "m-0", "Tipo"));
             const etiquetasTipos = crearElemento("div", "etiquetas-pokemon d-flex flex-wrap");
             pokemon.types.forEach(({ type }) => etiquetasTipos.appendChild(crearEtiquetaTipo(type.name)));
             seccionTipos.appendChild(etiquetasTipos);
             contenido.appendChild(seccionTipos);
 
-            const seccionDebilidades = crearElemento("section", "detalle-pokemon-seccion d-grid gap-2");
+            const seccionDebilidades = crearElemento("section", "d-grid gap-2");
             seccionDebilidades.appendChild(crearElemento("h4", "m-0", "Debilidades"));
             const etiquetasDebilidades = crearElemento("div", "etiquetas-pokemon d-flex flex-wrap");
             debilidades.forEach(([tipo, multiplicador]) => {
@@ -333,7 +333,7 @@
             principal.append(panelImagen, contenido);
 
             // Coloca el árbol de evoluciones bajo la ficha principal.
-            const inferior = crearElemento("div", "detalle-pokemon-inferior d-grid gap-3");
+            const inferior = crearElemento("div", "d-grid gap-3");
             inferior.appendChild(evoluciones);
             ficha.append(titulo, principal, inferior);
             mostrador.replaceChildren(ficha);

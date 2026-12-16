@@ -36,6 +36,8 @@
     padding: clamp(14px, 2vw, 24px);
     color: #17212b;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    flex: 1 1 600px;
+    min-width: 0;
 }
 
 .pokemon-miembro-equipo {
@@ -45,11 +47,6 @@
         width: 100px;
         opacity: 0.3;
     }
-}
-
-.mostrador-pokemon {
-    flex: 1 1 600px;
-    min-width: 0;
 }
 
 .estado-detalle-pokemon {
