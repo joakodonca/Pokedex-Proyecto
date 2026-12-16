@@ -413,21 +413,21 @@
             graficoEstadisticasActual.destroy();
         }
 
-        const pluginSegmentos = {
+        const subdivisionesBarra = {
             id: "segmentosPuntosBase",
             afterDatasetsDraw(chart) {
-                const { ctx, chartArea } = chart;
+                const {ctx, chartArea} = chart;
                 if (!chartArea) return;
 
                 const {left, right, top, bottom} = chartArea;
-                const segmentos = 15;
-                const alturaSegmento = (bottom - top) / segmentos;
+                const nSegmentos = 15;
+                const alturaSegmento = (bottom - top) / nSegmentos;
 
                 ctx.save();
                 ctx.strokeStyle = "#a4a4a4";
                 ctx.lineWidth = 3;
 
-                for (let i = 1; i < segmentos; i++) {
+                for (let i = 1; i < nSegmentos; i++) {
                     const y = top + i * alturaSegmento;
                     ctx.beginPath();
                     ctx.moveTo(left, y);
@@ -462,7 +462,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: {duration: 350},
+                animation: 350,
                 plugins: {
                     legend: {display: false},
                     tooltip: {
@@ -481,7 +481,7 @@
                             color: "#17212b",
                             font: {size: 10, weight: "bold"},
                             maxRotation: 0,
-                            autoSkip: false
+
                         }
                     },
                     y: {
@@ -492,7 +492,7 @@
                     }
                 }
             },
-            plugins: [pluginSegmentos]
+            plugins: [subdivisionesBarra]
         })
         return seccion;
     }
