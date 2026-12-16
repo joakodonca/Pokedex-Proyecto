@@ -23,12 +23,16 @@
     height: 64px;
     padding-left: 18px;
     font-size: 1.1rem;
+    text-transform: uppercase;
+}
+
+.entrada-busqueda::placeholder {
+    text-transform: none;
 }
 
 .boton-buscar {
     background-color: #fff;
     flex: 0 0 64px;
-    width: 64px;
     height: 64px;
     margin-left: 10px;
     padding: 0;
@@ -55,8 +59,14 @@
     border-radius: 16px;
 }
 
+.marco-equipo-pokemon h3 {
+    margin-bottom: 0;
+}
+
 .pantalla-pokemon-seleccionados {
     background-color: #ddd;
+    margin: 0;
+    padding: 0 6px 8px;
 }
 
 .mostrador-pokemon {
@@ -70,12 +80,122 @@
 }
 
 .pokemon-miembro-equipo {
-    gap: 10px;
+    height: 112px;
+    align-items: center;
     background-color: #eee;
-    img {
-        width: 100px;
-        opacity: 0.3;
-    }
+    overflow: hidden;
+}
+
+.pokemon-miembro-equipo img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    opacity: 0.3;
+}
+
+.pokemon-miembro-equipo.ocupado img {
+    width: 112px;
+    height: 112px;
+    max-width: 100%;
+    opacity: 1;
+}
+
+.pokemon-miembro-equipo.ocupado {
+    cursor: pointer;
+}
+
+.pokemon-miembro-equipo.ocupado:focus-visible {
+    outline: 3px solid #168ac0;
+    outline-offset: -3px;
+}
+
+.acciones-equipo .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.acciones-equipo .btn-success {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.acciones-equipo .btn-success:hover:not(:disabled) {
+    background-color: #157347;
+    border-color: #146c43;
+    color: #fff;
+}
+
+.acciones-equipo .btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.acciones-equipo .btn-danger:hover:not(:disabled) {
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+    color: #fff;
+}
+
+.acciones-equipo .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+#guardarEquipo {
+    background-color: #fff;
+    border: 2px solid rgb(224, 34, 31);
+    color: rgb(224, 34, 31);
+}
+
+#guardarEquipo:hover {
+    background-color: rgb(224, 34, 31);
+    color: #fff;
+}
+
+#modalGuardarEquipo .modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+#modalGuardarEquipo .modal-header {
+    padding: 1rem 1.25rem;
+}
+
+#modalGuardarEquipo .modal-title {
+    font-weight: 700;
+}
+
+#modalGuardarEquipo .modal-body {
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    font-size: 1.05rem;
+}
+
+#modalGuardarEquipo .modal-footer {
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: #fff;
+}
+
+#modalGuardarEquipo .modal-footer .btn {
+    min-width: 140px;
+}
+
+#modalGuardarEquipo .boton-cancelar {
+    border: 2px solid rgb(224, 34, 31);
+    background-color: #fff;
+    color: rgb(224, 34, 31);
+}
+
+#modalGuardarEquipo .boton-enviar-datos-usuario {
+    border: 2px solid rgb(224, 34, 31);
+    background-color: rgb(224, 34, 31);
+    color: #fff;
 }
 
 .estado-detalle-pokemon {
@@ -206,49 +326,109 @@
 
 .evoluciones-pokemon {
     min-width: 0;
-    border-radius: 10px;
-    padding: 14px;
+    border: 1px solid #6b6b6b;
+    border-radius: 14px;
+    padding: clamp(16px, 2vw, 24px);
     background: #5a5a5a;
+    color: #fff;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 
-.lista-evoluciones {
-    gap: 7px;
-    padding-top: 12px;
+.titulo-evoluciones {
+    margin-bottom: 18px !important;
+    font-weight: 700;
 }
 
-.ruta-evolutiva {
-    gap: 5px;
+.nodo-evolutivo {
+    min-width: 0;
+}
+
+.nodo-evolutivo.tiene-siguiente {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.nodo-evolutivo.tiene-ramas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.ramas-evolutivas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.rama-evolutiva {
+    display: flex;
+    flex: 0 1 124px;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
 
 .tarjeta-evolucion {
-    width: 100px;
+    width: 124px;
+    min-height: 142px;
+    padding: 10px 8px;
+    border: 1px solid #e0e5ea;
+    border-radius: 14px;
+    background: #fff;
+    color: #17212b;
+    box-shadow: 0 4px 12px rgba(23, 33, 43, 0.08);
     cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .tarjeta-evolucion:hover,
 .tarjeta-evolucion:focus-visible {
-    background-color: rgba(255, 255, 255, 0.14) !important;
+    transform: translateY(-3px);
+    border-color: #e0221f;
+    box-shadow: 0 8px 18px rgba(23, 33, 43, 0.14);
 }
 
-.tarjeta-evolucion img {
-    width: 74px;
-    height: 74px;
-    background: #777;
+.tarjeta-evolucion:focus-visible {
+    outline: 3px solid rgba(224, 34, 31, 0.25);
+    outline-offset: 2px;
+}
+
+.imagen-evolucion {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #f1f3f5;
 }
 
 .tarjeta-evolucion strong {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
 .tarjeta-evolucion small {
-    color: #ddd;
+    color: #687786;
 }
 
 .flecha-evolucion {
-    font-size: 1.8rem;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    place-items: center;
+    border: 1px solid #e2e7ec;
+    border-radius: 50%;
+    background: #fff;
+    color: #e0221f;
+    font-size: 1.25rem;
+    font-weight: 700;
     line-height: 1;
 }
 
@@ -289,7 +469,6 @@
 
     .boton-buscar {
         flex-basis: 50px;
-        width: 50px;
         height: 50px;
         margin-left: 6px;
     }
