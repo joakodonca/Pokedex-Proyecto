@@ -222,6 +222,9 @@ contenedorModal.addEventListener("submit", (evento) => {
         entradaNombre.value = "";
         entradaContrasena.value = "";
         renderizarModal();
+        window.dispatchEvent(new CustomEvent("pokeweb:session-changed", {
+            detail: { active: true }
+        }));
     }
 });
 
@@ -257,5 +260,8 @@ contenedorModal.addEventListener("click", (evento) => {
 
         localStorage.removeItem(CLAVE_USUARIO_ACTIVO);
         renderizarModal();
+        window.dispatchEvent(new CustomEvent("pokeweb:session-changed", {
+            detail: { active: false }
+        }));
     }
 });
