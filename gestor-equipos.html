@@ -97,46 +97,46 @@
     <main>
         <!-- titular y barra de busqueda -->
         <h2 class="titular-gestor my-5 text-center">ARMA TU EQUIPO FAVORITO</h2>
-        <div class="barra-busqueda mx-auto mb-5">
-            <input type="search" class="entrada-busqueda form-control shadow-none me-4" id="entradaBusqueda">
-            <button class="btn boton-buscar">
+        <form class="barra-busqueda d-flex align-items-center p-2 mx-auto mb-5" id="busquedaPokemonGestor">
+            <input type="search" class="entrada-busqueda form-control shadow-none me-4" id="entradaBusqueda" placeholder="Busca un Pokémon por nombre o número" aria-label="Nombre o número del Pokémon" autocomplete="off" required>
+            <button type="submit" class="btn boton-buscar d-flex align-items-center justify-content-center" aria-label="Buscar Pokémon">
                 <img src="assets/icons/lupa.png" alt="">
             </button>
-        </div>
+        </form>
 
         <!-- menu del gestor -->
         <section class="menu-gestor row justify-content-center align-items-start g-4 mb-5 mx-auto">
             <div class="menu-equipo col-12 col-md-5 col-lg-4 col-xl-3">
-                <div class="marco-equipo-pokemon shadow">
-                    <h3 class="titular-marco-equipo text-center">TU EQUIPO</h3>
+                <div class="marco-equipo-pokemon bg-white shadow">
+                    <h3 class="titular-marco-equipo text-black text-center">TU EQUIPO</h3>
                     <div class="pantalla-pokemon-seleccionados row row-cols-3 row-cols-md-2 g-2">
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot1">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot1">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot2">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot2">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot3">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot3">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot4">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot4">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot5">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot5">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
                         <div class="col">
-                            <div class="pokemon-miembro-equipo" id="equipoSlot6">
+                            <div class="pokemon-miembro-equipo d-flex justify-content-center" id="equipoSlot6">
                                 <img src="assets/img/Poké_Ball_icon.svg.webp" alt="slot vacio">
                             </div>
                         </div>
@@ -144,13 +144,14 @@
                 </div>
                 <button class="btn mt-2">GUARDAR EQUIPO</button>
             </div>
-            <!-- nota: NO FUNCIONAL AUN -->
-            <div class="mostrador-pokemon g-3"></div>
+            <section class="mostrador-pokemon bg-white col-12 col-lg-8" id="mostradorPokemon" aria-live="polite">
+                <p class="estado-detalle-pokemon">Cargando Pokémon...</p>
+            </section>
         </section>
     </main>
     
     <!-- scripts -->
-    <script src="js/pokeapi.js"></script>
+    <script src="js/gestor-pokemon.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
