@@ -184,7 +184,7 @@ p {
   padding: clamp(7px, 1vh, 10px) clamp(12px, 1.8vw, 20px);
 }
 
-.boton-enviar-datos-usuario {
+.boton-enviar-datos-usuario, .boton-cerrar-sesion {
   background-color: rgb(224, 34, 31);
   color: #fff;
 }
@@ -192,4 +192,22 @@ p {
 .boton-cancelar {
   background-color: #eee;
   color: rgb(224, 34, 31);
+}
+
+/* usuario activo */
+#formulario-login .titular-nombre-usuario {
+  font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+  word-break: break-word;
+}
+
+.columna-menu-usuario img {
+  width: clamp(88px, 14vw, 150px);
+  height: clamp(88px, 14vw, 150px);
+  object-fit: contain;
+}
+
+#formulario-login .boton-enviar-datos-usuario,
+#formulario-login .boton-cerrar-sesion {
+  font-size: clamp(0.85rem, 1.15vw, 1rem);
+  padding: clamp(8px, 1.1vh, 12px) clamp(14px, 2vw, 22px);
 }
