@@ -134,12 +134,14 @@
     <main>
         <!-- titular y barra de busqueda -->
         <h2 class="titular-gestor my-5 text-center">ARMA TU EQUIPO FAVORITO</h2>
-        <form class="barra-busqueda d-flex align-items-center p-2 mx-auto mb-5" id="busquedaPokemonGestor">
-            <input type="search" class="entrada-busqueda form-control shadow-none me-4" id="entradaBusqueda" placeholder="Busca un Pokémon por nombre o número" aria-label="Nombre o número del Pokémon" autocomplete="off" required>
-            <button type="submit" class="btn boton-buscar d-flex align-items-center justify-content-center" aria-label="Buscar Pokémon">
-                <img src="assets/icons/lupa.png" alt="">
-            </button>
-        </form>
+        <section class="busqueda-gestor mx-auto mb-5" aria-label="Buscador de Pokémon">
+            <form class="barra-busqueda d-flex align-items-center" id="busquedaPokemonGestor">
+                <input type="search" class="entrada-busqueda form-control shadow-none" id="entradaBusqueda" placeholder="Busca por nombre o número de Pokémon" aria-label="Nombre o número del Pokémon" autocomplete="off" required>
+                <button type="submit" class="btn boton-buscar d-flex align-items-center justify-content-center" aria-label="Buscar Pokémon">
+                    <img src="assets/icons/lupa.png" alt="" aria-hidden="true">
+                </button>
+            </form>
+        </section>
 
         <!-- menu del gestor -->
         <section class="menu-gestor row justify-content-center align-items-start g-4 mb-5 mx-auto">
