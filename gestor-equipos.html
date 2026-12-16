@@ -189,6 +189,7 @@
                 <section class="mis-equipos-guardados" aria-labelledby="tituloMisEquipos">
                     <h4 id="tituloMisEquipos">Mis equipos</h4>
                     <div class="lista-equipos-guardados" id="listaEquiposGuardados"></div>
+                    <button type="button" class="btn w-100 mt-2" id="borrarEquipoGuardado" disabled>BORRAR EQUIPO</button>
                 </section>
             </div>
             <section class="mostrador-pokemon bg-white col-12 col-lg-8" id="mostradorPokemon" aria-live="polite">
@@ -216,11 +217,30 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="modalBorrarEquipo" tabindex="-1" aria-labelledby="tituloModalBorrarEquipo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloModalBorrarEquipo">Borrar equipo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="mensajeModalBorrarEquipo"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn boton-cancelar" id="cancelarBorrarEquipo" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn boton-borrar-equipo-confirmar" id="confirmarBorrarEquipo">Sí, borrar equipo</button>
+                    <button type="button" class="btn boton-enviar-datos-usuario d-none" id="cerrarModalBorrarEquipo" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/gestor-pokemon.js"></script>
     <script src="js/gestion-usuarios.js"></script>
+    <script src="js/gestor-pokemon.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

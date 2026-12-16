@@ -35,6 +35,7 @@
 
     let pokemonActual = null;
     const totalEquipos = 4;
+    const claveUsuarios = "pokeweb_usuarios";
     const claveEquipos = "pokeweb_equipos";
     const claveEquipoAnterior = "pokeweb_equipo";
     const claveUsuarioActivo = "pokeweb_usuarioActivo";
@@ -48,6 +49,7 @@
     const botonSeleccionarPokemon = document.querySelector("#seleccionarPokemon");
     const botonBorrarPokemon = document.querySelector("#borrarPokemon");
     const botonGuardarEquipo = document.querySelector("#guardarEquipo");
+    const botonBorrarEquipoGuardado = document.querySelector("#borrarEquipoGuardado");
     const modalGuardarEquipo = document.querySelector("#modalGuardarEquipo");
     const tituloModalGuardarEquipo = document.querySelector("#tituloModalGuardarEquipo");
     const mensajeModalGuardarEquipo = document.querySelector("#mensajeModalGuardarEquipo");
@@ -55,6 +57,12 @@
     const botonConfirmarModalGuardarEquipo = document.querySelector("#confirmarModalGuardarEquipo");
     const botonCerrarModalGuardarEquipo = document.querySelector("#cerrarModalGuardarEquipo");
     const botonIniciarSesionDesdeGuardarEquipo = document.querySelector("#iniciarSesionDesdeGuardarEquipo");
+    const modalBorrarEquipo = document.querySelector("#modalBorrarEquipo");
+    const tituloModalBorrarEquipo = document.querySelector("#tituloModalBorrarEquipo");
+    const mensajeModalBorrarEquipo = document.querySelector("#mensajeModalBorrarEquipo");
+    const botonCancelarBorrarEquipo = document.querySelector("#cancelarBorrarEquipo");
+    const botonConfirmarBorrarEquipo = document.querySelector("#confirmarBorrarEquipo");
+    const botonCerrarModalBorrarEquipo = document.querySelector("#cerrarModalBorrarEquipo");
 
     function actualizarAccionesEquipo() {
         const pokemonEnEquipo = pokemonActual
@@ -63,6 +71,8 @@
             || pokemonEnEquipo
             || equipoPokemon.length >= 6;
         botonBorrarPokemon.disabled = !pokemonEnEquipo;
+        botonBorrarEquipoGuardado.disabled = !sesionActiva
+            || (equipoPokemon.length === 0 && equiposGuardados[equipoActivo].length === 0);
     }
 
     function spriteEquipo(pokemon) {
@@ -114,10 +124,47 @@
             : [];
     }
 
+    function copiarListaEquipos(equipos) {
+        const lista = Array.isArray(equipos) && equipos.some(Array.isArray)
+            ? equipos
+            : [equipos];
+        return Array.from(
+            { length: totalEquipos },
+            (_, indice) => normalizarEquipo(lista[indice])
+        );
+    }
+
+    function obtenerDatosUsuarioActivo() {
+        const sesion = JSON.parse(localStorage.getItem(claveUsuarioActivo));
+        const usuarios = JSON.parse(localStorage.getItem(claveUsuarios) || "[]");
+        if (!sesion || !sesion.id || !Array.isArray(usuarios)) {
+            throw new Error("No se encontró un usuario válido para acceder a sus equipos.");
+        }
+
+        const indiceUsuario = usuarios.findIndex(usuario => usuario.id === sesion.id);
+        if (indiceUsuario === -1) {
+            throw new Error("El usuario activo ya no existe en la lista de usuarios.");
+        }
+        return { sesion, usuarios, indiceUsuario };
+    }
+
+    function guardarEquiposUsuario(equipos) {
+        const { sesion, usuarios, indiceUsuario } = obtenerDatosUsuarioActivo();
+        const equiposUsuario = copiarListaEquipos(equipos);
+        const usuarioActualizado = {
+            ...usuarios[indiceUsuario],
+            equiposPokemon: equiposUsuario
+        };
+        usuarios[indiceUsuario] = usuarioActualizado;
+        localStorage.setItem(claveUsuarios, JSON.stringify(usuarios));
+        localStorage.setItem(claveUsuarioActivo, JSON.stringify(usuarioActualizado));
+        return equiposUsuario;
+    }
+
     function haySesionActiva() {
         try {
             const usuario = JSON.parse(localStorage.getItem(claveUsuarioActivo));
-            return Boolean(usuario && usuario.nombre);
+            return Boolean(usuario && usuario.id && usuario.nombre);
         } catch (error) {
             console.error("No se pudo leer la sesión del usuario.", error);
             return false;
@@ -130,18 +177,31 @@
             const boton = crearElemento("button", "equipo-guardado");
             boton.type = "button";
             boton.setAttribute("aria-pressed", String(indice === equipoActivo));
-            const resumen = equipo.length
-                ? `${equipo.length}/6 Pokémon · ${equipo.join(", ")}`
-                : "Vacío";
             const tieneCambios = JSON.stringify(equipo) !== JSON.stringify(equiposGuardados[indice]);
+            const nombrePrimerPokemon = equipo[0];
+            const etiquetaEquipo = nombrePrimerPokemon
+                ? `, primer Pokémon ${nombrePrimerPokemon}`
+                : ", vacío";
             boton.setAttribute(
                 "aria-label",
-                `Equipo ${indice + 1}, ${resumen}${tieneCambios ? ", cambios sin guardar" : ""}`
+                `Equipo ${indice + 1}${etiquetaEquipo}${tieneCambios ? ", cambios sin guardar" : ""}`
             );
-            boton.append(
-                crearElemento("strong", "", `Equipo ${indice + 1}`),
-                crearElemento("span", "equipo-guardado-resumen", resumen)
-            );
+            boton.appendChild(crearElemento("strong", "", `Equipo ${indice + 1}`));
+            if (nombrePrimerPokemon) {
+                const imagen = document.createElement("img");
+                imagen.className = "equipo-guardado-imagen";
+                imagen.alt = nombrePrimerPokemon;
+                imagen.src = "assets/img/placeholder.png";
+                boton.appendChild(imagen);
+                obtenerPokemon(nombrePrimerPokemon).then(pokemon => {
+                    if (imagen.isConnected) imagen.src = spriteEquipo(pokemon);
+                }).catch(error => {
+                    if (!imagen.isConnected) return;
+                    console.error(`No se pudo cargar el sprite de ${nombrePrimerPokemon}.`, error);
+                });
+            } else {
+                boton.appendChild(crearElemento("span", "equipo-guardado-vacio", "Vacío"));
+            }
             if (tieneCambios) {
                 boton.appendChild(crearElemento("small", "equipo-guardado-estado", "Cambios sin guardar"));
             }
@@ -158,21 +218,23 @@
 
     function cargarEquiposGuardados() {
         try {
-            const datosGuardados = localStorage.getItem(claveEquipos);
-            if (datosGuardados !== null) {
-                const equipos = JSON.parse(datosGuardados);
-                if (!Array.isArray(equipos)) {
-                    throw new TypeError("El formato de equipos guardados no es válido.");
+            const { usuarios, indiceUsuario } = obtenerDatosUsuarioActivo();
+            const usuario = usuarios[indiceUsuario];
+            const datosGlobales = localStorage.getItem(claveEquipos);
+            const datosAnteriores = localStorage.getItem(claveEquipoAnterior);
+            if (datosGlobales !== null || datosAnteriores !== null) {
+                // La lista global anterior se asigna a la cuenta activa y se elimina tras migrarla.
+                let equiposMigrados;
+                if (datosGlobales !== null) {
+                    equiposMigrados = copiarListaEquipos(JSON.parse(datosGlobales));
+                } else {
+                    equiposMigrados = copiarListaEquipos(JSON.parse(datosAnteriores));
                 }
-                equiposGuardados = Array.from(
-                    { length: totalEquipos },
-                    (_, indice) => normalizarEquipo(equipos[indice])
-                );
+                equiposGuardados = guardarEquiposUsuario(equiposMigrados);
+                localStorage.removeItem(claveEquipos);
+                localStorage.removeItem(claveEquipoAnterior);
             } else {
-                const equipoAnterior = JSON.parse(localStorage.getItem(claveEquipoAnterior));
-                if (Array.isArray(equipoAnterior)) {
-                    equiposGuardados[0] = normalizarEquipo(equipoAnterior);
-                }
+                equiposGuardados = copiarListaEquipos(usuario.equiposPokemon);
             }
         } catch (error) {
             console.error("No se pudieron cargar los equipos guardados.", error);
@@ -264,6 +326,46 @@
         bootstrap.Modal.getOrCreateInstance(modalGuardarEquipo).show();
     });
 
+    botonBorrarEquipoGuardado.addEventListener("click", () => {
+        if (botonBorrarEquipoGuardado.disabled) return;
+
+        const numeroEquipo = equipoActivo + 1;
+        const equipoYaGuardado = equiposGuardados[equipoActivo].length > 0;
+        tituloModalBorrarEquipo.textContent = "Confirmar eliminación";
+        mensajeModalBorrarEquipo.textContent = equipoYaGuardado
+            ? `¿Seguro que quieres borrar el Equipo ${numeroEquipo}? Esta acción no se puede deshacer.`
+            : `¿Quieres descartar el borrador del Equipo ${numeroEquipo}?`;
+        botonCancelarBorrarEquipo.classList.remove("d-none");
+        botonConfirmarBorrarEquipo.classList.remove("d-none");
+        botonCerrarModalBorrarEquipo.classList.add("d-none");
+        bootstrap.Modal.getOrCreateInstance(modalBorrarEquipo).show();
+    });
+
+    botonConfirmarBorrarEquipo.addEventListener("click", () => {
+        if (!sesionActiva) return;
+
+        const indiceEquipo = equipoActivo;
+        const nuevosEquiposGuardados = equiposGuardados.map(equipo => equipo.slice());
+        nuevosEquiposGuardados[indiceEquipo] = [];
+        try {
+            equiposGuardados = guardarEquiposUsuario(nuevosEquiposGuardados);
+            equiposPokemon[indiceEquipo] = [];
+            equipoPokemon = equiposPokemon[indiceEquipo];
+            mostrarEquipo();
+            mostrarEquiposGuardados();
+            actualizarAccionesEquipo();
+            tituloModalBorrarEquipo.textContent = "Equipo borrado";
+            mensajeModalBorrarEquipo.textContent = `El Equipo ${indiceEquipo + 1} se eliminó correctamente.`;
+        } catch (error) {
+            console.error("No se pudo borrar el equipo.", error);
+            tituloModalBorrarEquipo.textContent = "No se pudo borrar";
+            mensajeModalBorrarEquipo.textContent = "No fue posible borrar el equipo en este navegador.";
+        }
+        botonCancelarBorrarEquipo.classList.add("d-none");
+        botonConfirmarBorrarEquipo.classList.add("d-none");
+        botonCerrarModalBorrarEquipo.classList.remove("d-none");
+    });
+
     botonIniciarSesionDesdeGuardarEquipo.addEventListener("click", () => {
         const modalInicioSesion = document.querySelector("#formulario-login");
         if (!modalInicioSesion) {
@@ -285,8 +387,7 @@
         const nuevosEquiposGuardados = equiposGuardados.map(equipo => equipo.slice());
         nuevosEquiposGuardados[equipoActivo] = equipoPokemon.slice();
         try {
-            localStorage.setItem(claveEquipos, JSON.stringify(nuevosEquiposGuardados));
-            equiposGuardados = nuevosEquiposGuardados;
+            equiposGuardados = guardarEquiposUsuario(nuevosEquiposGuardados);
             mostrarEquiposGuardados();
             tituloModalGuardarEquipo.textContent = "Equipo guardado";
             mensajeModalGuardarEquipo.textContent = `El Equipo ${equipoActivo + 1} se guardó correctamente.`;
@@ -320,6 +421,7 @@
         }
 
         cargarEquiposGuardados();
+        actualizarAccionesEquipo();
         if (equipoInvitado.length > 0) {
             let indiceDestino = equiposPokemon.findIndex(
                 (equipo, indice) => equipo.length === 0 && equiposGuardados[indice].length === 0
