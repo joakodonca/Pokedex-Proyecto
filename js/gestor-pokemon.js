@@ -399,8 +399,8 @@
             "PS",
             "Ataque",
             "Defensa",
-            ["Ataque", "Especial"],
-            ["Defensa", "Especial"],
+            "Atq. Especial",
+            "Def. Especial",
             "Velocidad"
         ];
 
