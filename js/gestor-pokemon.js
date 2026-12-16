@@ -479,18 +479,12 @@
 
             principal.append(panelImagen, contenido);
 
-            // Coloca el árbol de evoluciones bajo la ficha principal.
-            const inferior = crearElemento("div", "row g-3 align-items-stretch");
-            const colEstadisticas = crearElemento("div", "col-12 col-md-6 d-flex");
+            // Muestra los puntos de base encima del árbol de evoluciones.
+            const inferior = crearElemento("div", "d-grid gap-3");
             const estadisticas = crearEstadisticas(pokemon);
             estadisticas.classList.add("w-100");
-            colEstadisticas.appendChild(estadisticas);
-
-            const colEvoluciones = crearElemento("div", "col-12 col-md-6 d-flex");
             evoluciones.classList.add("w-100");
-            colEvoluciones.appendChild(evoluciones);
-
-            inferior.append(colEstadisticas, colEvoluciones);
+            inferior.append(estadisticas, evoluciones);
             ficha.append(titulo, principal, inferior);
             mostrador.replaceChildren(ficha);
 
