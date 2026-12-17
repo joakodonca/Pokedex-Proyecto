@@ -333,5 +333,6 @@ contenedorModal.addEventListener("click", (evento) => {
         window.dispatchEvent(new CustomEvent("pokeweb:session-changed", {
             detail: { active: false }
         }));
+        window.location.href = "index.html";
     }
 });
