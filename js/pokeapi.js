@@ -206,3 +206,14 @@ selectorTipo?.addEventListener("change", () => {
 botonEnfocarBusqueda?.addEventListener("click", () => entradaBusqueda?.focus());
 
 if (formularioBusqueda && resultadosPokemon) cargarPokemonesIniciales();
+/* manejo de pokemons favoritos*/
+resultadosPokemon?.addEventListener("click", (evento) => {
+    const btn = evento.target.closest(".boton-favorito");
+    if (!btn) return;
+
+    const estaActivo = btn.classList.toggle("boton-favorito-activo");
+    btn.setAttribute(
+        "aria-label",
+        estaActivo ? "Quitar de favoritos" : "Agregar a favoritos"
+    );
+});
