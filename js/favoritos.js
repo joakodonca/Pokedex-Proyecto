@@ -20,6 +20,13 @@
 
         const pokemones = await obtenerVariosPokemones(urls);
         mostrarPokemones(pokemones);
+
+        // sobreescribir botón
+        contenedorFavoritos.querySelectorAll(".boton-favorito").forEach((btn) => {
+        btn.classList.remove("boton-favorito-activo");
+        btn.setAttribute("aria-label", "Eliminar de favoritos");
+        btn.innerHTML = `<img src="assets/icons/trash.svg" alt="" aria-hidden="true">`;
+        });
     }
 
     contenedorFavoritos.addEventListener("click", (evento) => {
