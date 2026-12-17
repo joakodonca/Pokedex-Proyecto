@@ -1,0 +1,4 @@
+.titular-favoritos {
+  font-size: clamp(1.8rem, 2.93vw, 2.66rem);
+  text-shadow: 0 0 4px #0000008c;
+}

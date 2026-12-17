@@ -198,4 +198,4 @@ selectorTipo?.addEventListener("change", () => {
 
 botonEnfocarBusqueda?.addEventListener("click", () => entradaBusqueda?.focus());
 
-if (resultadosPokemon) cargarPokemonesIniciales();
+if (formularioBusqueda && resultadosPokemon) cargarPokemonesIniciales();
