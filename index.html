@@ -7,50 +7,121 @@
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style-main.css">
     <link rel="stylesheet" href="css/style-index.css">
+    <link rel="icon" type="image/webp" href="assets/img/Poké_Ball_icon.svg.webp">
     <title>PROYECTO POKEWEB</title>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg">
-            <div class="container-fluid ps-5 pe-5">
-                <a class="navbar-brand" href="#">
-                    <img src="assets/img/Poké_Ball_icon.svg.webp" alt="pokebola">
-                    POKÉWEB
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarScroll">
-                    <ul class="navbar-nav w-100 align-items-lg-center my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
-                        <li class="nav-item ms-lg-auto">
-                            <a class="nav-link active" aria-current="page" href="index.html">INICIO</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="pokedex.html">POKÉDEX</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="gestor-equipos.html">GESTOR DE EQUIPOS</a>
-                        </li>
-                        <li class="nav-item ms-auto me-3 me-lg-0">
-                            <a class="btn" href="nosotros.html">SOBRE NOSOTROS</a>
-                        </li>
-                    </ul>
+        <section class="navbar-login d-flex align-items-center">
+            <nav class="navbar navbar-expand-lg flex-grow-1">
+                <div class="container-fluid ps-5 pe-3">
+                    <a class="navbar-brand" href="index.html">
+                        <img src="assets/img/Poké_Ball_icon.svg.webp" alt="pokebola">
+                        POKÉWEB
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarScroll">
+                        <ul class="navbar-nav w-100 align-items-lg-center my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
+                            <li class="nav-item ms-lg-auto">
+                                <a class="nav-link active" aria-current="page" href="index.html">INICIO</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="pokedex.html">POKÉDEX</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="gestor-equipos.html">GESTOR DE EQUIPOS</a>
+                            </li>
+                            <li class="nav-item ms-auto me-5 me-lg-0">
+                                <a class="btn" href="nosotros.html">NOSOTROS</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+            <button type="button" class="boton-login btn me-3" data-bs-toggle="modal" data-bs-target="#formulario-login">
+                <img src="assets/icons/person.svg" alt="persona">
+            </button>
+        </section>
+        <!-- formulario de login -->
+        <div class="modal fade" id="formulario-login" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+                <div class="modal-content">          
                 </div>
             </div>
-        </nav>
+        </div>
     </header>
 
     <main>
-        <section class="hero ms-5 w-50">
-            <h2>PROYECTO POKÉDEX</h2>
-            <h1>PROYECTO TALLER WEB</h1>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut a enim nec nisl ullamcorper eleifend. Praesent risus leo, fringilla et ipsum.</p>
-            <button class="btn" href="#">DESCÚBRELO</button>
+        <section class="hero">
+            <div class="hero-descripcion ms-5 w-50">
+                <h2>PROYECTO POKÉDEX</h2>
+                <h1>PROYECTO TALLER WEB</h1>
+                <p>Todo lo que necesitas para investigar especies, analizar movimientos y planificar tu próxima victoria en un solo lugar.</p>
+                <a class="btn" href="#introduccion">DESCÚBRELO</a>
+            </div>
+        </section>
+
+        <section id="introduccion" class="intro mb-5">
+            <div class="intro-titular text-center my-5">
+                <h2>¿QUÉ OFRECEMOS?</h2>
+            </div>
+            <div class="container">
+                <div class="row justify-content-center mx-4 g-5">
+                    <!-- card pokédex -->
+                    <div class="col-12 col-lg-10">
+                        <div class="card overflow-hidden">
+                            <div class="card-banner d-flex justify-content-center">
+                                <img src="assets/img/icon-pokedex.webp" class="card-img-top" alt="Pokédex">
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">POKÉDEX INTERACTIVA</h3>
+                                <p class="card-text">Busca cualquier Pokémon por nombre o número, filtra por tipo elemental y revisa sus estadísticas base, habilidades y cadena evolutiva al instante.</p>
+                                <div class="container-boton d-flex justify-content-center">
+                                    <a href="pokedex.html" class="btn px-5">PROBAR</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- card gestor de equipos -->
+                    <div class="col-12 col-lg-10">
+                        <div class="card overflow-hidden">
+                            <div class="card-banner d-flex justify-content-center">
+                                <img src="assets/img/icon-gestor-equipos.webp" class="card-img-top" alt="Gestor de Equipos">
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">GESTOR DE EQUIPOS</h3>
+                                <p class="card-text">Reúne hasta seis compañeros de batalla, compara sus atributos y diseña una estrategia sólida para asegurar tu victoria en la arena.</p>
+                                <div class="container-boton d-flex justify-content-center">
+                                    <a href="gestor-equipos.html" class="btn px-5">EMPEZAR</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- card sobre nosotros -->
+                    <div class="col-12 col-lg-10">
+                        <div class="card overflow-hidden">
+                            <div class="card-banner d-flex justify-content-center">
+                                <img src="assets/img/icon-sobre-nosotros.webp" class="card-img-top" alt="Sobre Nosotros">
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">SOBRE NOSOTROS</h3>
+                                <p class="card-text">Descubre el propósito académico de este proyecto, las tecnologías implementadas y la arquitectura detrás de la aplicación.</p>
+                                <div class="container-boton d-flex justify-content-center">
+                                    <a href="nosotros.html" class="btn px-5">CONOCER MÁS</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
     
     <!-- scripts -->
     <script src="js/pokeapi.js"></script>
+    <script src="js/gestion-usuarios.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
