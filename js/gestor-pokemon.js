@@ -1,6 +1,7 @@
 "use strict";
 
 (() => {
+    // Elementos principales usados para buscar y mostrar la información.
     const formulario = document.querySelector("#busquedaPokemonGestor");
     const entrada = document.querySelector("#entradaBusqueda");
     const mostrador = document.querySelector("#mostradorPokemon");
@@ -8,6 +9,7 @@
 
     if (!formulario || !entrada || !mostrador || !listaEquiposGuardados) return;
 
+    // Traducción de los nombres de tipos para las etiquetas de la interfaz.
     const nombresTipos = {
         normal: "Normal",
         fire: "Fuego",
@@ -33,6 +35,7 @@
     let graficoEstadisticasActual = null;
     const cachePokemon = new Map();
 
+    // Estado actual del Pokémon y de los equipos.
     let pokemonActual = null;
     const totalEquipos = 4;
     const claveUsuarios = "pokeweb_usuarios";
@@ -45,6 +48,7 @@
     let equipoPokemon = equiposPokemon[equipoActivo];
     let sesionActiva = haySesionActiva();
 
+    // Referencias a los botones y modales de la interfaz.
     const botonesSlots = Array.from(document.querySelectorAll(".pokemon-miembro-equipo"));
     const botonSeleccionarPokemon = document.querySelector("#seleccionarPokemon");
     const botonBorrarPokemon = document.querySelector("#borrarPokemon");
@@ -64,6 +68,7 @@
     const botonConfirmarBorrarEquipo = document.querySelector("#confirmarBorrarEquipo");
     const botonCerrarModalBorrarEquipo = document.querySelector("#cerrarModalBorrarEquipo");
 
+    // Actualiza qué acciones están disponibles según el Pokémon y el equipo actuales.
     function actualizarAccionesEquipo() {
         const pokemonEnEquipo = pokemonActual
             && equipoPokemon.includes(pokemonActual.name);
@@ -75,10 +80,12 @@
             || (equipoPokemon.length === 0 && equiposGuardados[equipoActivo].length === 0);
     }
 
+    // Obtiene el sprite frontal disponible para un Pokémon.
     function spriteEquipo(pokemon) {
         return pokemon.sprites?.front_default || "assets/img/placeholder.png";
     }
 
+    // Dibuja los seis espacios del equipo activo con sus Pokémon o con Poké Balls.
     function mostrarEquipo() {
         botonesSlots.forEach((slot, indice) => {
             const nombre = equipoPokemon[indice];
@@ -118,12 +125,14 @@
         });
     }
 
+    // Limpia y limita un equipo a nombres válidos y a seis miembros como máximo.
     function normalizarEquipo(equipo) {
         return Array.isArray(equipo)
             ? equipo.filter(nombre => typeof nombre === "string" && nombre.length > 0).slice(0, 6)
             : [];
     }
 
+    // Convierte datos guardados en una lista normalizada de cuatro equipos.
     function copiarListaEquipos(equipos) {
         const lista = Array.isArray(equipos) && equipos.some(Array.isArray)
             ? equipos
@@ -134,6 +143,7 @@
         );
     }
 
+    // Recupera la sesión activa y los datos del usuario que iniciará sesión.
     function obtenerDatosUsuarioActivo() {
         const sesion = JSON.parse(localStorage.getItem(claveUsuarioActivo));
         const usuarios = JSON.parse(localStorage.getItem(claveUsuarios) || "[]");
@@ -148,6 +158,7 @@
         return { sesion, usuarios, indiceUsuario };
     }
 
+    // Guarda los cuatro equipos dentro del usuario activo.
     function guardarEquiposUsuario(equipos) {
         const { sesion, usuarios, indiceUsuario } = obtenerDatosUsuarioActivo();
         const equiposUsuario = copiarListaEquipos(equipos);
@@ -161,6 +172,7 @@
         return equiposUsuario;
     }
 
+    // Comprueba si existe una sesión activa válida en el navegador.
     function haySesionActiva() {
         try {
             const usuario = JSON.parse(localStorage.getItem(claveUsuarioActivo));
@@ -171,6 +183,7 @@
         }
     }
 
+    // Genera la lista de equipos disponibles y señala cambios sin guardar.
     function mostrarEquiposGuardados() {
         listaEquiposGuardados.replaceChildren();
         equiposPokemon.forEach((equipo, indice) => {
@@ -216,6 +229,7 @@
         });
     }
 
+    // Carga los equipos de la cuenta activa o migra equipos antiguos.
     function cargarEquiposGuardados() {
         try {
             const { usuarios, indiceUsuario } = obtenerDatosUsuarioActivo();
@@ -248,6 +262,7 @@
         mostrarEquiposGuardados();
     }
 
+    // Vacía todos los equipos al cerrar la sesión.
     function limpiarEquipos() {
         equiposGuardados = Array.from({ length: totalEquipos }, () => []);
         equiposPokemon = equiposGuardados.map(equipo => equipo.slice());
@@ -258,6 +273,7 @@
         actualizarAccionesEquipo();
     }
 
+    // Permite cargar el Pokémon seleccionado al hacer clic o presionar una tecla en su slot.
     botonesSlots.forEach((slot, indice) => {
         const seleccionarPokemonDelSlot = () => {
             const nombre = equipoPokemon[indice];
@@ -272,6 +288,7 @@
         });
     });
 
+    // Añade el Pokémon mostrado al equipo activo.
     botonSeleccionarPokemon.addEventListener("click", () => {
         if (!pokemonActual || equipoPokemon.includes(pokemonActual.name)) return;
         if (equipoPokemon.length >= 6) {
@@ -285,6 +302,7 @@
         mostrarEquiposGuardados();
     });
 
+    // Elimina del equipo activo el Pokémon mostrado.
     botonBorrarPokemon.addEventListener("click", () => {
         if (!pokemonActual) return;
         const indice = equipoPokemon.indexOf(pokemonActual.name);
@@ -296,6 +314,7 @@
         mostrarEquiposGuardados();
     });
 
+    // Solicita iniciar sesión o confirma el guardado del equipo activo.
     botonGuardarEquipo.addEventListener("click", () => {
         if (!sesionActiva) {
             tituloModalGuardarEquipo.textContent = "Inicia sesión";
@@ -326,6 +345,7 @@
         bootstrap.Modal.getOrCreateInstance(modalGuardarEquipo).show();
     });
 
+    // Abre el modal para confirmar la eliminación o el descarte del equipo.
     botonBorrarEquipoGuardado.addEventListener("click", () => {
         if (botonBorrarEquipoGuardado.disabled) return;
 
@@ -341,6 +361,7 @@
         bootstrap.Modal.getOrCreateInstance(modalBorrarEquipo).show();
     });
 
+    // Elimina el equipo activo y actualiza los datos del usuario.
     botonConfirmarBorrarEquipo.addEventListener("click", () => {
         if (!sesionActiva) return;
 
@@ -366,6 +387,7 @@
         botonCerrarModalBorrarEquipo.classList.remove("d-none");
     });
 
+    // Cierra el modal de guardado y abre el formulario de inicio de sesión.
     botonIniciarSesionDesdeGuardarEquipo.addEventListener("click", () => {
         const modalInicioSesion = document.querySelector("#formulario-login");
         if (!modalInicioSesion) {
@@ -379,6 +401,7 @@
         bootstrap.Modal.getOrCreateInstance(modalGuardarEquipo).hide();
     });
 
+    // Guarda una copia del equipo activo en la cuenta del usuario.
     botonConfirmarModalGuardarEquipo.addEventListener("click", () => {
         if (equipoPokemon.length === 0) {
             return;
@@ -401,6 +424,7 @@
         botonCerrarModalGuardarEquipo.classList.remove("d-none");
     });
 
+    // Consulta o carga los equipos guardados al iniciar la página.
     if (sesionActiva) {
         cargarEquiposGuardados();
     } else {
@@ -409,6 +433,7 @@
     }
     actualizarAccionesEquipo();
 
+    // Actualiza los equipos cuando cambia el estado de inicio de sesión.
     window.addEventListener("pokeweb:session-changed", evento => {
         const sesionNuevaActiva = Boolean(evento.detail && evento.detail.active);
         if (sesionNuevaActiva === sesionActiva) return;
@@ -436,6 +461,7 @@
         }
     });
 
+    // Crea elementos HTML con una clase y texto opcionales.
     function crearElemento(tag, className, texto) {
         const elemento = document.createElement(tag);
         if (className) elemento.className = className;
@@ -443,6 +469,7 @@
         return elemento;
     }
 
+    // Realiza solicitudes a una URL y valida la respuesta de PokéAPI.
     async function consultarApi(url) {
         const respuesta = await fetch(url);
         if (!respuesta.ok) {
@@ -451,6 +478,7 @@
         return respuesta.json();
     }
 
+    // Obtiene un Pokémon y reutiliza su resultado desde caché.
     function obtenerPokemon(nombre) {
         const clave = String(nombre).toLowerCase();
         if (!cachePokemon.has(clave)) {
@@ -462,6 +490,7 @@
         return cachePokemon.get(clave);
     }
 
+    // Obtiene la descripción de una especie en español o en otro idioma.
     function obtenerTextoEspecie(especie, campo, idiomaAlternativo) {
         const traducciones = especie[campo] || [];
         const entrada = traducciones.find(item => item.language.name === "es")
@@ -469,6 +498,7 @@
         return entrada ? (entrada.flavor_text || "").replace(/[\f\n]/g, " ") : "";
     }
 
+    // Convierte la tasa de género de PokéAPI en texto legible.
     function obtenerGenero(rate) {
         if (rate === -1) return "Sin género";
         const porcentajeHembra = rate * 12.5;
@@ -478,6 +508,7 @@
         return `Macho ${porcentajeMacho}% / Hembra ${porcentajeHembra}%`;
     }
 
+    // Crea una etiqueta visual con el nombre traducido de un tipo.
     function crearEtiquetaTipo(nombre) {
         return crearElemento(
             "span",
@@ -486,12 +517,14 @@
         );
     }
 
+    // Calcula las debilidades de un Pokémon usando sus tipos.
     async function obtenerDebilidades(tipos) {
         const respuestas = await Promise.all(
             tipos.map(({ type }) => consultarApi(type.url))
         );
         const multiplicadores = new Map();
 
+        // Suma los multiplicadores de daño para cada tipo.
         const acumularMultiplicador = (nombreTipo, factor) => {
             const valorActual = multiplicadores.has(nombreTipo)
                 ? multiplicadores.get(nombreTipo)
@@ -516,7 +549,9 @@
             .sort((a, b) => b[1] - a[1]);
     }
 
+    // Convierte la cadena evolutiva en todas sus rutas posibles.
     function obtenerRutasEvolutivas(raiz) {
+        // Recorre recursivamente una rama y construye su ruta.
         function recorrer(nodo, ruta) {
             const rutaActual = ruta.concat(nodo.species.name);
             if (nodo.evolves_to.length === 0) return [rutaActual];
@@ -525,6 +560,7 @@
         return recorrer(raiz, []);
     }
 
+    // Obtiene el artwork oficial normal o shiny de un Pokémon.
     function imagenOficial(pokemon, shiny) {
         const artwork = pokemon.sprites.other?.["official-artwork"];
         return (shiny ? artwork?.front_shiny : artwork?.front_default)
@@ -532,6 +568,7 @@
             || "assets/img/placeholder.png";
     }
 
+    // Construye el bloque visual con la cadena de evoluciones.
     async function crearEvoluciones(cadena, numeroSolicitud) {
         const seccion = crearElemento("section", "evoluciones-pokemon");
         seccion.appendChild(crearElemento("h4", "titulo-evoluciones m-0", "Evoluciones"));
@@ -547,6 +584,7 @@
 
         if (numeroSolicitud !== solicitudActual) return seccion;
 
+        // Crea una tarjeta navegable para una evolución.
         function crearTarjeta(nombre) {
             const pokemon = pokemonPorNombre.get(nombre);
             const tarjeta = crearElemento(
@@ -569,6 +607,7 @@
             return tarjeta;
         }
 
+        // Crea recursivamente los nodos y ramas de la evolución.
         function crearNodo(nodo) {
             const cantidadHijos = nodo.evolves_to.length;
             const claseNodo = cantidadHijos === 1
@@ -604,6 +643,7 @@
         return seccion;
     }
 
+    // Busca un Pokémon y crea su ficha completa en la página.
     async function cargarPokemon(consulta) {
         const termino = String(consulta).trim().toLowerCase();
         if (!termino) {
@@ -768,6 +808,7 @@
         }
     }
 
+    // Envía búsquedas cuando se pulsa el botón o Enter en el formulario.
     formulario.addEventListener("submit", evento => {
         evento.preventDefault();
         cargarPokemon(entrada.value);
@@ -775,6 +816,7 @@
 
     cargarPokemon(localStorage.getItem("pokemonSeleccionado") || "bulbasaur");
 
+    // Crea el gráfico de los puntos de base del Pokémon.
     function crearEstadisticas(pokemon) {
         const seccion = crearElemento("section", "estadisticas-pokemon d-flex flex-column justify-content-between");
         seccion.appendChild(crearElemento("h4", "m-0", "Puntos de base"));
@@ -814,6 +856,7 @@
 
         const subdivisionesBarra = {
             id: "segmentosPuntosBase",
+            // Dibuja líneas horizontales para dividir visualmente las barras.
             afterDatasetsDraw(chart) {
                 const {ctx, chartArea} = chart;
                 if (!chartArea) return;
