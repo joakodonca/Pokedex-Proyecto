@@ -554,6 +554,29 @@
     height: 195px;
 }
 
+.cuadro-estadisticas-comparacion {
+    background-color: #a4a4a4;
+    border-radius: 12px;
+    padding: 16px;
+    gap: 12px;
+}
+
+.contenedor-grafico-comparacion {
+    position: relative;
+    height: 220px;
+    width: 100%;
+}
+
+.avatar-pokemon-stat {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #ffffff;
+    border: 2px solid #d1d5db;
+    flex-shrink: 0;
+}
+
 .error-detalle-pokemon {
     color: #9b1c1c;
 }
