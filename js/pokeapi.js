@@ -239,6 +239,6 @@ resultadosPokemon?.addEventListener("click", (evento) => {
             usuarioActivo.pokemonFavoritos = usuarioActivo.pokemonFavoritos.filter((id) => id !== idPokemon);
             alert("Pokémon eliminado de favoritos con éxito.");
         }
-        localStorage.setItem("pokeweb_usuarioActivo", JSON.stringify(usuarioActivo));     
+        guardarUsuarioActivo(usuarioActivo);     
     }
 });

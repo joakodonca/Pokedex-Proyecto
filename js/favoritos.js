@@ -32,7 +32,7 @@
         if (!idPokemon) return;
 
         usuarioActivo.pokemonFavoritos = usuarioActivo.pokemonFavoritos.filter((id) => id !== idPokemon);
-        localStorage.setItem(CLAVE_USUARIO_ACTIVO, JSON.stringify(usuarioActivo));
+        guardarUsuarioActivo(usuarioActivo);
         alert("Pokémon eliminado de favoritos con éxito.");
         tarjeta?.remove();
     });
