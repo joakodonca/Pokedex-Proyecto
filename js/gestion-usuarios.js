@@ -104,13 +104,13 @@ const MODAL_SESION_ACTIVA = `
         <div class="row justify-content-center g-3 g-md-4 mb-4">
             <div class="col-12 col-sm-6 col-md-5">
                 <div class="columna-menu-usuario d-flex flex-column align-items-center text-center gap-2 h-100">
-                    <img src="assets/img/placeholder.png" alt="Estrella de favoritos">
+                    <img src="assets/img/estrella.png" alt="Estrella de favoritos">
                     <a href="#" class="btn boton-enviar-datos-usuario w-100">Pokémon Favoritos</a>
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-md-5">
                 <div class="columna-menu-usuario d-flex flex-column align-items-center text-center gap-2 h-100">
-                    <img src="assets/img/placeholder.png" alt="Pokédex">
+                    <img src="assets/img/icon-pokedex.webp" alt="Pokédex">
                     <a href="gestor-equipos.html" class="btn boton-enviar-datos-usuario w-100">Mis equipos</a>
                 </div>
             </div>
