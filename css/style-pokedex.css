@@ -189,3 +189,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* estrella favoritos */
+.boton-favorito { 
+  img {filter: invert(1);}
+}
+
+.boton-favorito-activo {
+  background-color: rgb(255, 205, 40) ;
+  transform: scale(1.25);
+  img {filter: invert(1);}
+}
+
+.boton-favorito:hover {
+  img {filter: invert(0);}
+}

@@ -1,8 +1,87 @@
 "use strict";
-/* PRUEBA OWNER CHICOKRIC */
 /* gestion de usuarios */
 const CLAVE_USUARIOS = "pokeweb_usuarios";
 const CLAVE_USUARIO_ACTIVO = "pokeweb_usuarioActivo";
+const TOTAL_EQUIPOS_USUARIO = 4;
+
+function crearIdUsuario() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+    }
+    return `usuario-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function normalizarEquipoUsuario(equipo) {
+    return Array.isArray(equipo)
+        ? equipo.filter(nombre => typeof nombre === "string" && nombre.length > 0).slice(0, 6)
+        : [];
+}
+
+function normalizarEquiposUsuario(equipos) {
+    if (Array.isArray(equipos) && equipos.some(Array.isArray)) {
+        return Array.from(
+            { length: TOTAL_EQUIPOS_USUARIO },
+            (_, indice) => normalizarEquipoUsuario(equipos[indice])
+        );
+    }
+    return [
+        normalizarEquipoUsuario(equipos),
+        ...Array.from({ length: TOTAL_EQUIPOS_USUARIO - 1 }, () => [])
+    ];
+}
+
+function normalizarUsuario(usuario) {
+    if (!usuario || typeof usuario !== "object") {
+        throw new TypeError("El formato de un usuario guardado no es válido.");
+    }
+
+    const { equipoPokemon, ...datosUsuario } = usuario;
+    return {
+        ...datosUsuario,
+        id: typeof usuario.id === "string" && usuario.id ? usuario.id : crearIdUsuario(),
+        equiposPokemon: normalizarEquiposUsuario(
+            Array.isArray(usuario.equiposPokemon) ? usuario.equiposPokemon : equipoPokemon
+        ),
+        pokemonFavoritos: Array.isArray(usuario.pokemonFavoritos) ? usuario.pokemonFavoritos : []
+    };
+}
+
+function leerUsuarios() {
+    const datosGuardados = localStorage.getItem(CLAVE_USUARIOS);
+    const usuariosGuardados = datosGuardados ? JSON.parse(datosGuardados) : [];
+    if (!Array.isArray(usuariosGuardados)) {
+        throw new TypeError("El formato de la lista de usuarios guardados no es válido.");
+    }
+
+    const usuarios = usuariosGuardados.map(normalizarUsuario);
+    if (JSON.stringify(usuarios) !== JSON.stringify(usuariosGuardados)) {
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(usuarios));
+    }
+    return usuarios;
+}
+
+function obtenerUsuarioActivo() {
+    const datosSesion = localStorage.getItem(CLAVE_USUARIO_ACTIVO);
+    if (!datosSesion) return null;
+
+    const sesion = JSON.parse(datosSesion);
+    if (!sesion) return null;
+
+    const usuarios = leerUsuarios();
+    const usuarioActivo = usuarios.find(usuario =>
+        (sesion.id && usuario.id === sesion.id) || usuario.nombre === sesion.nombre
+    );
+    if (!usuarioActivo) {
+        console.error("La sesión activa no corresponde a un usuario registrado.");
+        localStorage.removeItem(CLAVE_USUARIO_ACTIVO);
+        return null;
+    }
+
+    if (JSON.stringify(sesion) !== JSON.stringify(usuarioActivo)) {
+        localStorage.setItem(CLAVE_USUARIO_ACTIVO, JSON.stringify(usuarioActivo));
+    }
+    return usuarioActivo;
+}
 
 /* modificacion de modal en tiempo real según estado de la sesión */
 const MODAL_SESION_CERRADA = `
@@ -105,7 +184,7 @@ const MODAL_SESION_ACTIVA = `
             <div class="col-12 col-sm-6 col-md-5">
                 <div class="columna-menu-usuario d-flex flex-column align-items-center text-center gap-2 h-100">
                     <img src="assets/img/estrella.png" alt="Estrella de favoritos">
-                    <a href="#" class="btn boton-enviar-datos-usuario w-100">Pokémon Favoritos</a>
+                    <a href="favoritos.html" class="btn boton-enviar-datos-usuario w-100">Pokémon Favoritos</a>
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-md-5">
@@ -125,7 +204,7 @@ const MODAL_SESION_ACTIVA = `
 
 const contenedorModal = document.querySelector(".modal-content");
 function renderizarModal() {
-    const usuarioActivo = JSON.parse(localStorage.getItem(CLAVE_USUARIO_ACTIVO));
+    const usuarioActivo = obtenerUsuarioActivo();
 
     if (usuarioActivo) {
         contenedorModal.innerHTML = MODAL_SESION_ACTIVA;
@@ -159,7 +238,7 @@ contenedorModal.addEventListener("submit", (evento) => {
             return;
         }
 
-        const baseUsuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS)) || [];
+        const baseUsuarios = leerUsuarios();
         const usuarioYaExiste = baseUsuarios.some((usuario) => usuario.nombre === nombreUsuario);
 
         /* filtro 2: verificar si el usuario a registrar ya existe */
@@ -170,9 +249,10 @@ contenedorModal.addEventListener("submit", (evento) => {
         }
 
         const nuevoUsuario = {
+            id: crearIdUsuario(),
             nombre: nombreUsuario,
             pass: contrasena,
-            equipoPokemon: [],
+            equiposPokemon: normalizarEquiposUsuario([]),
             pokemonFavoritos: []
         };
 
@@ -201,7 +281,7 @@ contenedorModal.addEventListener("submit", (evento) => {
             return;
         }
 
-        const baseUsuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS)) || [];
+        const baseUsuarios = leerUsuarios();
         const usuarioEncontrado = baseUsuarios.find((usuario) => usuario.nombre === nombreUsuario);
 
         /* filtro 2: verificar si el usuario existe */
@@ -223,6 +303,9 @@ contenedorModal.addEventListener("submit", (evento) => {
         entradaNombre.value = "";
         entradaContrasena.value = "";
         renderizarModal();
+        window.dispatchEvent(new CustomEvent("pokeweb:session-changed", {
+            detail: { active: true }
+        }));
     }
 });
 
@@ -245,18 +328,10 @@ contenedorModal.addEventListener("click", (evento) => {
     }
 
     if (evento.target.closest(".boton-cerrar-sesion")) {
-        const sesionActual = JSON.parse(localStorage.getItem(CLAVE_USUARIO_ACTIVO));
-        const baseUsuarios = JSON.parse(localStorage.getItem(CLAVE_USUARIOS)) || [];
-
-        if (sesionActual) {
-            const indice = baseUsuarios.findIndex((usuario) => usuario.nombre === sesionActual.nombre);
-            if (indice !== -1) {
-                baseUsuarios[indice] = sesionActual;
-                localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(baseUsuarios));
-            }
-        }
-
         localStorage.removeItem(CLAVE_USUARIO_ACTIVO);
         renderizarModal();
+        window.dispatchEvent(new CustomEvent("pokeweb:session-changed", {
+            detail: { active: false }
+        }));
     }
 });
