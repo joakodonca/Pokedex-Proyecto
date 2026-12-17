@@ -115,7 +115,7 @@ function crearTarjetaPokemon(pokemon) {
     btnFavorito.type = "button";
     btnFavorito.className = "btn boton-favorito position-absolute top-0 end-0 m-2 p-2 d-inline-flex align-items-center justify-content-center";
     btnFavorito.setAttribute("aria-label", "Agregar a favoritos");
-    btnFavorito.innerHTML = `<img src="assets/icons/star.svg" alt="estrella de favoritos (vacia)" aria-hidden="true">`;
+    btnFavorito.innerHTML = `<img src="assets/icons/star-fill.svg" alt="estrella de favoritos (vacia)" aria-hidden="true">`;
     tarjeta.appendChild(btnFavorito);
 
     return tarjeta;
