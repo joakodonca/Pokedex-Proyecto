@@ -1,4 +1,5 @@
 "use strict";
+/* PRUEBA OWNER CHICOKRIC */
 /* gestion de usuarios */
 const CLAVE_USUARIOS = "pokeweb_usuarios";
 const CLAVE_USUARIO_ACTIVO = "pokeweb_usuarioActivo";
