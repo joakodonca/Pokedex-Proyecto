@@ -874,7 +874,7 @@
             }
         };
 
-        function construirGraficoBarras(canvas, pokemonObj, colorBase = "#30a7d7") {
+        function construirGraficoBarras(canvas, pokemonObj, colorBase) {
             const mapaStats = new Map(pokemonObj.stats.map(item => [item.stat.name, item.base_stat]));
             const valores = ordenStats.map(clave => mapaStats.get(clave) ?? 0);
             const restante = valores.map(valor => Math.max(0, maximoEscala - valor));
@@ -945,19 +945,19 @@
             }, { once: true });
             return avatar;
         }
-        const contenedorStats = crearElemento("div", "row gx-3 gy-2 mx-0 align-items-stretch");
+        const seccionStats = crearElemento("div", "row gx-3 gy-2 mx-0 align-items-stretch");
 
         const colIzquierda = crearElemento("section", comparacionActiva ? "col-12 col-md-6" : "col-12");
         const tarjetaIzquierda = crearElemento("div", "estadisticas-pokemon cuadro-estadisticas-comparacion h-100 p-3 d-flex flex-column justify-content-between");
 
-        const superiorIzquierda = crearElemento("div", "d-flex flex-column gap-2");
-        superiorIzquierda.appendChild(crearElemento("h4", "m-0", "Puntos de base"));
+        const labelColIzquierda = crearElemento("div", "d-flex flex-column gap-2");
+        labelColIzquierda.appendChild(crearElemento("h4", "m-0", "Puntos de base"));
 
-        const identidadIzquierda = crearElemento("div", "d-flex align-items-center justify-content-end gap-2 mt-3");
+        const informacionPokemonIzquierda = crearElemento("div", "d-flex align-items-center justify-content-end gap-2 mt-3");
         const nombreIzquierda = crearElemento("span", "fw-semibold text-capitalize", pokemon.name);
         const avatarIzquierda = crearAvatar(pokemon);
-        identidadIzquierda.append(nombreIzquierda, avatarIzquierda);
-        superiorIzquierda.appendChild(identidadIzquierda);
+        informacionPokemonIzquierda.append(nombreIzquierda, avatarIzquierda);
+        labelColIzquierda.appendChild(informacionPokemonIzquierda);
 
         const contenedorCanvas = crearElemento("div", "contenedor-grafico-estadisticas mt-2");
         const canvas = document.createElement("canvas");
@@ -965,7 +965,7 @@
         canvas.setAttribute("aria-label", `Puntos de base de ${pokemon.name}`);
         contenedorCanvas.appendChild(canvas);
 
-        tarjetaIzquierda.append(superiorIzquierda, contenedorCanvas);
+        tarjetaIzquierda.append(labelColIzquierda, contenedorCanvas);
         colIzquierda.appendChild(tarjetaIzquierda);
 
         if (graficoEstadisticasActual) {
@@ -973,12 +973,12 @@
         }
         graficoEstadisticasActual = construirGraficoBarras(canvas, pokemon, "#30a7d7");
 
-        const segundoCuadro = crearElemento("aside", comparacionActiva ? "col-12 col-md-6" : "col-12 col-md-6 d-none");
-        segundoCuadro.hidden = !comparacionActiva;
+        const colDerecha = crearElemento("aside", comparacionActiva ? "col-12 col-md-6" : "col-12 col-md-6 d-none");
+        colDerecha.hidden = !comparacionActiva;
 
         const tarjetaDerecha = crearElemento("div", "cuadro-estadisticas-comparacion h-100 p-3 d-flex flex-column justify-content-between");
 
-        const superiorDerecha = crearElemento("div", "d-flex flex-column gap-2");
+        const contenedorSuperiorDerecha = crearElemento("div", "d-flex flex-column gap-2");
 
         const formComparacion = crearElemento("form", "d-flex align-items-center gap-1");
         const inputComparacion = document.createElement("input");
@@ -993,20 +993,20 @@
 
         const mensajeComparacion = crearElemento("small", "text-danger d-none");
 
-        const identidadDerecha = crearElemento("div", "d-flex align-items-center gap-2");
+        const informacionPokemonDerecha = crearElemento("div", "d-flex align-items-center gap-2");
         const contenedorAvatarDerecha = crearElemento("span", "d-inline-flex");
         const nombreDerecha = crearElemento("span", "fw-semibold text-capitalize", "Elige un Pokémon para comparar.");
-        identidadDerecha.append(contenedorAvatarDerecha, nombreDerecha);
+        informacionPokemonDerecha.append(contenedorAvatarDerecha, nombreDerecha);
 
-        superiorDerecha.append(formComparacion, mensajeComparacion, identidadDerecha);
+        contenedorSuperiorDerecha.append(formComparacion, mensajeComparacion, informacionPokemonDerecha);
 
         const contenedorCanvasComparacion = crearElemento("div", "contenedor-grafico-estadisticas mt-2");
         const canvasComparacion = document.createElement("canvas");
         canvasComparacion.setAttribute("aria-label", "Puntos de base del Pokémon comparado");
         contenedorCanvasComparacion.appendChild(canvasComparacion);
 
-        tarjetaDerecha.append(superiorDerecha, contenedorCanvasComparacion);
-        segundoCuadro.appendChild(tarjetaDerecha);
+        tarjetaDerecha.append(contenedorSuperiorDerecha, contenedorCanvasComparacion);
+        colDerecha.appendChild(tarjetaDerecha);
 
         function mostrarPokemonComparado(pokemonRival) {
             pokemonComparacionActual = pokemonRival;
@@ -1026,15 +1026,15 @@
 
         formComparacion.addEventListener("submit", async evento => {
             evento.preventDefault();
-            const consulta = inputComparacion.value.trim().toLowerCase();
-            if (!consulta) return;
+            const busquedaPokemon = inputComparacion.value.trim().toLowerCase();
+            if (!busquedaPokemon) return;
 
             mensajeComparacion.classList.remove("d-none");
             mensajeComparacion.classList.replace("text-danger", "text-muted");
             mensajeComparacion.textContent = "Buscando...";
 
             try {
-                const pokemonRival = await obtenerPokemon(consulta);
+                const pokemonRival = await obtenerPokemon(busquedaPokemon);
                 mostrarPokemonComparado(pokemonRival);
             } catch {
                 mensajeComparacion.classList.replace("text-muted", "text-danger");
@@ -1042,19 +1042,19 @@
             }
         });
 
-        const filaBoton = crearElemento("div", "col-12 d-flex justify-content-center mt-2");
+        const filaBotonDeMenuComparacion = crearElemento("div", "col-12 d-flex justify-content-center mt-2");
         const botonComparar = crearElemento("button", "btn btn-sm btn-outline-secondary", comparacionActiva ? "→" : "←");
         botonComparar.type = "button";
-        filaBoton.appendChild(botonComparar);
+        filaBotonDeMenuComparacion.appendChild(botonComparar);
 
-        contenedorStats.append(colIzquierda, segundoCuadro, filaBoton);
+        seccionStats.append(colIzquierda, colDerecha, filaBotonDeMenuComparacion);
 
         botonComparar.addEventListener("click", () => {
             comparacionActiva = !comparacionActiva;
             colIzquierda.className = comparacionActiva ? "col-12 col-md-6" : "col-12";
 
-            segundoCuadro.hidden = !comparacionActiva;
-            segundoCuadro.className = comparacionActiva ? "col-12 col-md-6" : "col-12 col-md-6 d-none";
+            colDerecha.hidden = !comparacionActiva;
+            colDerecha.className = comparacionActiva ? "col-12 col-md-6" : "col-12 col-md-6 d-none";
             botonComparar.textContent = comparacionActiva ? "→" : "←";
 
             if (!comparacionActiva && graficoEstadisticasComparacion) {
@@ -1063,8 +1063,10 @@
             } else if (comparacionActiva && pokemonComparacionActual) {
                 mostrarPokemonComparado(pokemonComparacionActual);
             }
-            graficoEstadisticasActual?.resize();
+            if (graficoEstadisticasActual) {
+                graficoEstadisticasActual.resize();
+            }
         });
-        return contenedorStats;
+        return seccionStats;
     }
 })();
