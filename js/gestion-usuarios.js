@@ -83,6 +83,26 @@ function obtenerUsuarioActivo() {
     return usuarioActivo;
 }
 
+// guardado automatico del usuario
+function guardarUsuarioActivo(usuarioActualizado) {
+    if (!usuarioActualizado) return;
+
+    const usuarioNormalizado = normalizarUsuario(usuarioActualizado);
+    const usuarios = leerUsuarios();
+    const indice = usuarios.findIndex(
+        (usuario) =>
+            (usuarioNormalizado.id && usuario.id === usuarioNormalizado.id) ||
+            usuario.nombre === usuarioNormalizado.nombre
+    );
+
+    if (indice !== -1) {
+        usuarios[indice] = usuarioNormalizado;
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(usuarios));
+    }
+
+    localStorage.setItem(CLAVE_USUARIO_ACTIVO, JSON.stringify(usuarioNormalizado));
+}
+
 /* modificacion de modal en tiempo real según estado de la sesión */
 const MODAL_SESION_CERRADA = `
 <div class="modal-header align-items-center gap-2">
