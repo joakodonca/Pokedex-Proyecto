@@ -206,14 +206,39 @@ selectorTipo?.addEventListener("change", () => {
 botonEnfocarBusqueda?.addEventListener("click", () => entradaBusqueda?.focus());
 
 if (formularioBusqueda && resultadosPokemon) cargarPokemonesIniciales();
+
 /* manejo de pokemons favoritos*/
 resultadosPokemon?.addEventListener("click", (evento) => {
     const btn = evento.target.closest(".boton-favorito");
     if (!btn) return;
 
-    const estaActivo = btn.classList.toggle("boton-favorito-activo");
-    btn.setAttribute(
-        "aria-label",
-        estaActivo ? "Quitar de favoritos" : "Agregar a favoritos"
-    );
+    const tarjeta = btn.closest(".tarjeta-pokemon");
+    const textoNumero = tarjeta?.querySelector(".numero-pokemon")?.textContent ?? "";
+    const idPokemon = Number(textoNumero.replace(/\D/g, ""));
+    if (!idPokemon) return;
+
+    // evaluar si hay un usuario activo
+    const usuarioActivo = JSON.parse(localStorage.getItem("pokeweb_usuarioActivo"));
+    if (!usuarioActivo) {
+        alert("Debes iniciar sesión para guardar Pokémon en favoritos.");
+        return;
+    }
+    else {
+        // cambio estetico
+        const estaActivo = btn.classList.toggle("boton-favorito-activo");
+        btn.setAttribute("aria-label", estaActivo ? "Quitar de favoritos" : "Agregar a favoritos");
+        
+        // evalua si el botón está activo (osea que indica si se agregó a favoritos), esto para que el flujo de datos coincida con el cambio de la clase
+        if (estaActivo) {
+            if (!usuarioActivo.pokemonFavoritos.includes(idPokemon)) {
+                usuarioActivo.pokemonFavoritos.push(idPokemon);
+                alert("Pokémon agregado a favoritos con éxito.");
+            }
+        }
+        else {
+            usuarioActivo.pokemonFavoritos = usuarioActivo.pokemonFavoritos.filter((id) => id !== idPokemon);
+            alert("Pokémon eliminado de favoritos con éxito.");
+        }
+        localStorage.setItem("pokeweb_usuarioActivo", JSON.stringify(usuarioActivo));     
+    }
 });
